@@ -32,8 +32,6 @@ public class FriendsDrinkEvent {
     private static long ticks;
 
     public static void register() {
-        // 1.20.1 fabric-api 无 ServerEntityEvents（1.21+ 才有），实体登记靠 onEffectAdded mixin；
-        // 存档载入时已带效果的实体由 tick 自扫兜底补登记
         ServerTickEvents.END_SERVER_TICK.register(FriendsDrinkEvent::onServerTick);
     }
 
@@ -42,6 +40,20 @@ public class FriendsDrinkEvent {
         if (ModEffects.OHH_YE_YE != null && !entity.level().isClientSide()
                 && !(entity instanceof ServerPlayer) && entity instanceof LivingEntity living && isTarget(instance)) {
             tracked(living.level()).add(living);
+        }
+    }
+
+    public static void onEntityTrackingStart(Entity entity) {
+        if (ModEffects.OHH_YE_YE != null && entity instanceof LivingEntity living
+                && !(living instanceof ServerPlayer) && living.hasEffect(ModEffects.OHH_YE_YE)) {
+            tracked(living.level()).add(living);
+        }
+    }
+
+    public static void onEntityTrackingEnd(Entity entity) {
+        Set<LivingEntity> tracked = TRACKED.get(entity.level().dimension());
+        if (tracked != null) {
+            tracked.remove(entity);
         }
     }
 
@@ -61,7 +73,6 @@ public class FriendsDrinkEvent {
         for (Set<LivingEntity> set : TRACKED.values()) {
             set.removeIf(entity -> entity.isRemoved() || !entity.hasEffect(ModEffects.OHH_YE_YE));
         }
-        // 1.20.1 无 ServerEntityEvents/EntityTypeTest：存档恢复时已带效果的实体不补登记（官方效果时长短，影响可忽略）
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ServerLevel level = player.serverLevel();
             Set<LivingEntity> set = TRACKED.get(level.dimension());

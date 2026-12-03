@@ -30,7 +30,7 @@ public final class ModFuels {
       addBlockFuel("dark_oak_glass_bar_cabinet");
       addBlockFuel("cherry_glass_bar_cabinet");
       // 官方 1.2.0：酒馆折叠梯也在燃料表里
-      FuelRegistry.INSTANCE.add(BuiltInRegistries.ITEM.get(new ResourceLocation("kaleidoscope_tavern", "stepladder")), BURN_TIME);
+      FuelRegistry.INSTANCE.add(BuiltInRegistries.ITEM.get(new ResourceLocation("kaleidoscope_tavern", "stepladder")), 1800);
    }
 
    private static void addBlockFuel(String path) {

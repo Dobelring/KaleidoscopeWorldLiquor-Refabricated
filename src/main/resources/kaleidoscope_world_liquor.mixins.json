@@ -13,6 +13,7 @@
     "LivingEntityDropsMixin",
     "MultiJumpFallDamageMixin",
     "LivingEntityFrostWalkerMixin",
+    "ServerEntityTrackingMixin",
     "LivingEntityEffectMixin",
     "accessor.LivingEntityAccessor",
     "EnchantmentHelperMixin",
