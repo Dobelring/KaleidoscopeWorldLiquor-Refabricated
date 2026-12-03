@@ -10,11 +10,17 @@ import com.github.ysbbbbbb.kaleidoscopetavern.util.fluids.CustomFluidTank;
 import com.github.ysbbbbbb.kaleidoscopetavern.util.neo.ItemStackHandler;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.base.SingleStackStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -34,10 +40,9 @@ import java.util.Optional;
  * 输出为虚槽（outputCount/输出贴图）。逻辑与 1.20.1 一致；
  * 配方 id 由 RecipeHolder 携带，BE 另存 holder id 用于跨存档恢复。
  * <p>
- * 漏斗自动化（WorldlyContainer）：上方/侧面投输入槽 0-3；下方抽输出虚槽
- * （槽 4）——需要碗的配方（波奇布丁等 extract_condition 非空）不开放漏斗抽取。
+ * 漏斗与管道经 Fabric Transfer API 投入材料和取出成品。需要容器的成品只能手取。
  */
-public class FreezerBlockEntity extends BaseBlockEntity implements net.minecraft.world.WorldlyContainer {
+public class FreezerBlockEntity extends BaseBlockEntity {
     private static final String TANK = "Tank";
     private static final String INVENTORY = "Inventory";
     private static final String PROGRESS = "Progress";
@@ -75,6 +80,88 @@ public class FreezerBlockEntity extends BaseBlockEntity implements net.minecraft
     private RecipeHolder<FreezerRecipe> cachedRecipe = null;
     @Nullable
     private RecipeHolder<FreezerRecipe> recipe = null;
+
+    private final Storage<ItemVariant> inputStorage = new CombinedStorage<>(List.of(
+            new InputSlot(0), new InputSlot(1), new InputSlot(2), new InputSlot(3)));
+    private final Storage<ItemVariant> outputStorage = new OutputSlot();
+
+    private final class InputSlot extends SingleStackStorage {
+        private final int slot;
+
+        private InputSlot(int slot) {
+            this.slot = slot;
+        }
+
+        @Override
+        protected ItemStack getStack() {
+            return inputInventory.getStackInSlot(this.slot);
+        }
+
+        @Override
+        protected void setStack(ItemStack stack) {
+            // Snapshot writes and rollbacks must not start a recipe.
+            inputInventory.getStacks().set(this.slot, stack);
+        }
+
+        @Override
+        public boolean supportsInsertion() {
+            return !isWorking() && !hasOutput();
+        }
+
+        @Override
+        protected boolean canInsert(ItemVariant resource) {
+            return inputInventory.isItemValid(this.slot, resource.toStack());
+        }
+
+        @Override
+        public boolean supportsExtraction() {
+            return false;
+        }
+
+        @Override
+        protected boolean canExtract(ItemVariant resource) {
+            return false;
+        }
+
+        @Override
+        protected int getCapacity(ItemVariant resource) {
+            return Math.min(super.getCapacity(resource), inputInventory.getSlotLimit(this.slot));
+        }
+
+        @Override
+        protected void onFinalCommit() {
+            onContentsChanged();
+        }
+    }
+
+    private final class OutputSlot extends SingleStackStorage {
+        @Override
+        protected ItemStack getStack() {
+            FreezerRecipe outputRecipe = recipe == null ? null : recipe.value();
+            return outputCount > 0 && outputRecipe != null && outputRecipe.carrier().isEmpty()
+                    ? outputRecipe.result().create().copyWithCount(outputCount) : ItemStack.EMPTY;
+        }
+
+        @Override
+        protected void setStack(ItemStack stack) {
+            outputCount = stack.getCount();
+        }
+
+        @Override
+        public boolean supportsInsertion() {
+            return false;
+        }
+
+        @Override
+        protected boolean canInsert(ItemVariant resource) {
+            return false;
+        }
+
+        @Override
+        protected void onFinalCommit() {
+            onOutputChanged();
+        }
+    }
 
     public FreezerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FREEZER_BE, pos, state);
@@ -441,13 +528,19 @@ public class FreezerBlockEntity extends BaseBlockEntity implements net.minecraft
                 player.drop(result, false);
             }
             this.outputCount--;
-            this.setChanged();
-            level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
-            level.updateNeighbourForOutputSignal(this.worldPosition, this.getBlockState().getBlock());
-            this.checkForMatchingRecipe();
+            this.onOutputChanged();
             return true;
         }
         return false;
+    }
+
+    private void onOutputChanged() {
+        this.setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+            level.updateNeighbourForOutputSignal(this.worldPosition, this.getBlockState().getBlock());
+        }
+        this.checkForMatchingRecipe();
     }
 
     public int getProgress() {
@@ -543,133 +636,21 @@ public class FreezerBlockEntity extends BaseBlockEntity implements net.minecraft
         }
     }
 
-    // ================= 漏斗自动化（WorldlyContainer） =================
-
-public static final int OUTPUT_SLOT = 4;
-    private static final int[] INPUT_SLOTS = {0, 1, 2, 3};
-    private static final int[] OUTPUT_SLOT_ARR = {4};
-
-    private FreezerRecipe currentOutputRecipe() {
-        return this.recipe != null ? this.recipe.value() : null;
-    }
-
-    private ItemStack viewOutput() {
-        FreezerRecipe r = this.currentOutputRecipe();
-        if (this.outputCount > 0 && r != null) {
-            ItemStack result = r.result().create();
-            result.setCount(1);
-            return result;
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null && !level.isClientSide() && !this.hasOutput() && !this.hasMatchingRecipe()) {
+            Containers.dropContents(level, pos, this.inputInventory.getStacks());
         }
-        return ItemStack.EMPTY;
-    }
-
-    @Override
-    public int[] getSlotsForFace(@NotNull Direction side) {
-        // 下方 = 输出虚槽；其余 = 输入槽
-        return side == Direction.DOWN ? OUTPUT_SLOT_ARR : INPUT_SLOTS;
-    }
-
-    @Override
-    public boolean canPlaceItemThroughFace(int slot, @NotNull ItemStack stack, @Nullable Direction face) {
-        if (slot == OUTPUT_SLOT || face == Direction.DOWN) {
-            return false;
-        }
-        return !this.hasOutput() && !this.isWorking() && this.inputInventory.isItemValid(slot, stack);
-    }
-
-    @Override
-    public boolean canTakeItemThroughFace(int slot, @NotNull ItemStack stack, @NotNull Direction face) {
-        if (slot != OUTPUT_SLOT || face != Direction.DOWN) {
-            return false;
-        }
-        FreezerRecipe r = this.currentOutputRecipe();
-        // 需要碗的配方（extract_condition 非空）不开放漏斗抽取
-        return r != null && r.carrier().isEmpty();
-    }
-
-    @Override
-    public int getContainerSize() {
-        return 5;
-    }
-
-    @Override
-    public boolean isEmpty() {
-        for (int i = 0; i < 4; i++) {
-            if (!this.inputInventory.getStackInSlot(i).isEmpty()) {
-                return false;
-            }
-        }
-        return !(this.outputCount > 0 && this.currentOutputRecipe() != null);
-    }
-
-    @Override
-    public @NotNull ItemStack getItem(int slot) {
-        if (slot >= 0 && slot < 4) {
-            return this.inputInventory.getStackInSlot(slot);
-        }
-        return this.viewOutput();
-    }
-
-    @Override
-    public @NotNull ItemStack removeItem(int slot, int count) {
-        if (slot == OUTPUT_SLOT) {
-            ItemStack output = this.viewOutput();
-            if (!output.isEmpty() && count > 0) {
-                ItemStack taken = output.split(Math.min(count, output.getCount()));
-                this.outputCount -= taken.getCount();
-                this.setChanged();
-                if (level != null) {
-                    level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
-                    level.updateNeighbourForOutputSignal(this.worldPosition, this.getBlockState().getBlock());
-                }
-                this.checkForMatchingRecipe();
-                return taken;
-            }
-            return ItemStack.EMPTY;
-        }
-        return this.inputInventory.extractItem(slot, count, false);
-    }
-
-    @Override
-    public @NotNull ItemStack removeItemNoUpdate(int slot) {
-        if (slot == OUTPUT_SLOT) {
-            ItemStack output = this.viewOutput();
-            this.outputCount = 0;
-            this.setChanged();
-            return output;
-        }
-        return this.inputInventory.extractItem(slot, this.inputInventory.getStackInSlot(slot).getCount(), false);
-    }
-
-    @Override
-    public void setItem(int slot, @NotNull ItemStack stack) {
-        if (slot >= 0 && slot < 4) {
-            this.inputInventory.setStackInSlot(slot, stack);
-        }
-    }
-
-    @Override
-    public boolean stillValid(@NotNull Player player) {
-        return true;
-    }
-
-    @Override
-    public boolean canPlaceItem(int slot, @NotNull ItemStack stack) {
-        return slot < 4 && this.canPlaceItemThroughFace(slot, stack, null);
-    }
-
-    @Override
-    public void clearContent() {
-        for (int i = 0; i < 4; i++) {
-            this.inputInventory.setStackInSlot(i, ItemStack.EMPTY);
-        }
-        this.outputCount = 0;
     }
 
     // ================= Fabric Transfer API 流体槽（清单 35：原版经 capability 暴露给管道） =================
 
     /** 在主初始化中调用一次：任意侧面暴露 tank（工作中不阻断外部抽取，与 1.20.1 外部访问一致） */
-    public static void registerFluidStorage() {
+    public static void registerStorage() {
+        ItemStorage.SIDED.registerForBlockEntity(
+                (FreezerBlockEntity be, Direction side) -> side == Direction.DOWN ? be.outputStorage : be.inputStorage,
+                ModBlockEntities.FREEZER_BE);
         net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity(
                 (FreezerBlockEntity be, Direction side) -> be.tank,
                 ModBlockEntities.FREEZER_BE);

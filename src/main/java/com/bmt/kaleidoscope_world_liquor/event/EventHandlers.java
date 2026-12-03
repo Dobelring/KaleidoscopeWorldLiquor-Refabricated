@@ -46,7 +46,9 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 淘金热（treasure_guide）/ 斩首（beheading）/ 宝藏感知服务端下发（treasure_sense）/
@@ -57,6 +59,7 @@ import java.util.List;
  */
 public final class EventHandlers {
     private static final RandomSource RANDOM = RandomSource.create();
+    private static final Set<LivingEntity> BEHEADING_IN_PROGRESS = new HashSet<>();
     /** 宝藏感知扫描半径（24 格 / 5×5 区块） */
     private static final int TREASURE_SENSE_RADIUS = 24;
 
@@ -84,7 +87,6 @@ public final class EventHandlers {
         // ===== 淘金热：击败生物双倍掉落 =====
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(EventHandlers::tequilaCapDamage);
         // 破势并入 ALLOW_DAMAGE（tequilaCapDamage 内处理，避免无敌帧吞伤）
-        ServerLivingEntityEvents.AFTER_DEATH.register(EventHandlers::onLivingDeath);
         // ===== 淘金热：挖方块双倍掉落 =====
         PlayerBlockBreakEvents.AFTER.register(EventHandlers::onBlockBreak);
         // ===== 飞行认领：登录按存档 mayfly/flying 对账（孤儿飞行由两段式回收兜底），断开清理 =====
@@ -183,18 +185,17 @@ public final class EventHandlers {
 
     /** 龙舌兰（tequila）：单次伤害不超过最大生命的百分比（40%-5%/级，下限 5%） */
     private static boolean tequilaCapDamage(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (BEHEADING_IN_PROGRESS.contains(entity)) {
+            return true;
+        }
         var effect = entity.getEffect(ModEffects.TEQUILA);
         if (effect != null) {
-            // 1.20.1 用 LivingHurt 事件在护甲前削减——此处无法修改已结算伤害，
-            // 用"超上限部分退回"近似：直接把血量抬高到受伤前+超出量（等效削减）
             float maxDamagePercent = Math.max(0.05F, 0.4F - effect.getAmplifier() * 0.05F);
-        float maxAllowedDamage = entity.getMaxHealth() * maxDamagePercent;
-        if (amount > maxAllowedDamage) {
-            // 1.20.1 用 LivingHurt 护甲前削减；Fabric 无伤害修改事件，
-            // ALLOW_DAMAGE 的取消+重打语义等价：取消本次并以削减后伤害重打
-            entity.hurt(source, maxAllowedDamage);
-            return false;
-        }
+            float maxAllowedDamage = entity.getMaxHealth() * maxDamagePercent;
+            if (amount > maxAllowedDamage) {
+                entity.hurt(source, maxAllowedDamage);
+                return false;
+            }
         }
         // 破势（ground_crit）：地面近战 20%+10%/级 → 暴击 1.5 倍（非原版跳劈时）
         // Fabric 无伤害修改事件，与龙舌兰同款 cancel+重打一次结算（AFTER_DAMAGE 补刀会被无敌帧吞）
@@ -242,63 +243,60 @@ public final class EventHandlers {
         if (source.getEntity() instanceof LivingEntity attacker && attacker.hasEffect(ModEffects.ELBOW_STRIKE)) {
             attacker.playSound(com.bmt.kaleidoscope_world_liquor.init.ModSounds.ICE_TEA_EAT, 0.6F, 1.0F);
         }
-        // 斩首（beheading）：概率秒杀非 boss 生物并保证掉头
-        if (source.getEntity() instanceof LivingEntity attacker && attacker.hasEffect(ModEffects.BEHEADING)) {
-            LivingEntity target = entity;
-            if (!target.is(ModTags.BOSSES) && target.isAlive()) {
-                int amplifier = attacker.getEffect(ModEffects.BEHEADING).getAmplifier();
-                double totalChance = 0.04 + amplifier * 0.03;
-                if (RANDOM.nextDouble() < totalChance) {
-                    float safeDamage = 10000.0F;
-                    float healthBefore = target.getHealth();
-                    DamageSource killSource = attacker instanceof Player player
-                            ? entity.damageSources().playerAttack(player)
-                            : entity.damageSources().mobAttack(attacker);
-                    target.hurt(killSource, safeDamage);
-                    float healthAfter = target.getHealth();
-                    if (Float.isNaN(healthAfter) || healthAfter > healthBefore) {
-                        target.setHealth(1.0F);
-                        target.hurt(killSource, 2.0F);
-                        if (target.isAlive()) {
-                            target.setHealth(0.0F);
-                            target.die(source);
-                        }
-                    }
+        return !tryBeheading(entity, source);
+    }
+
+    private static boolean tryBeheading(LivingEntity target, DamageSource source) {
+        if (!(source.getDirectEntity() instanceof LivingEntity attacker)
+                || target.is(ModTags.BOSSES) || !target.isAlive()) {
+            return false;
+        }
+        var effect = attacker.getEffect(ModEffects.BEHEADING);
+        if (effect == null || RANDOM.nextDouble() >= 0.04 + effect.getAmplifier() * 0.03) {
+            return false;
+        }
+
+        BEHEADING_IN_PROGRESS.add(target);
+        try {
+            float healthBefore = target.getHealth();
+            DamageSource killSource = attacker instanceof Player player
+                    ? target.damageSources().playerAttack(player)
+                    : target.damageSources().mobAttack(attacker);
+            target.hurt(killSource, 10_000.0F);
+            float healthAfter = target.getHealth();
+            if (target.isAlive() && (Float.isNaN(healthAfter) || healthAfter >= healthBefore)) {
+                target.setHealth(1.0F);
+                target.hurt(killSource, 2.0F);
+                if (target.isAlive()) {
+                    target.setHealth(0.0F);
+                    target.die(source);
                 }
             }
+        } finally {
+            BEHEADING_IN_PROGRESS.remove(target);
         }
         return true;
     }
 
-    /** 斩首掉头 + 淘金热双倍掉落（AFTER_DEATH）：目标被标记秒杀或攻击者有斩首效果时补头；
-     *  攻击者有淘金热时按概率复制死亡位置 2 格内的掉落物（1.21.1 同款） */
-    private static void onLivingDeath(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
-        // 淘金热：复制掉落物
-        if (source.getEntity() instanceof LivingEntity attacker && attacker.hasEffect(ModEffects.TREASURE_GUIDE)) {
-            int amplifier = attacker.getEffect(ModEffects.TREASURE_GUIDE).getAmplifier();
-            double totalChance = Math.min(0.15 + amplifier * 0.05, 1.0);
-            if (RANDOM.nextDouble() < totalChance) {
-                java.util.List<ItemEntity> drops = entity.level().getEntitiesOfClass(
-                        ItemEntity.class, entity.getBoundingBox().inflate(2.0), itemEntity -> itemEntity.isAlive());
-                for (ItemEntity itemEntity : new ArrayList<>(drops)) {
-                    ItemStack extraStack = itemEntity.getItem().copy();
-                    ItemEntity extraEntity = new ItemEntity(itemEntity.level(), itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), extraStack);
-                    extraEntity.setDefaultPickUpDelay();
-                    entity.level().addFreshEntity(extraEntity);
+    public static void onLivingDrops(LivingEntity entity, DamageSource source, List<ItemEntity> drops) {
+        if (source.getEntity() instanceof LivingEntity attacker) {
+            var effect = attacker.getEffect(ModEffects.TREASURE_GUIDE);
+            if (effect != null && RANDOM.nextDouble() < Math.min(0.15 + effect.getAmplifier() * 0.05, 1.0)) {
+                for (ItemEntity drop : drops) {
+                    ItemEntity extra = new ItemEntity(drop.level(), drop.getX(), drop.getY(), drop.getZ(), drop.getItem().copy());
+                    extra.setDefaultPickUpDelay();
+                    extra.level().addFreshEntity(extra);
                 }
             }
         }
-        // 斩首掉头
-        var attackerOpt = source.getEntity() instanceof LivingEntity l && l.hasEffect(ModEffects.BEHEADING) ? java.util.Optional.of(l) : java.util.Optional.<LivingEntity>empty();
-        boolean beheadingKill = attackerOpt.isPresent() && !entity.is(ModTags.BOSSES);
-        if (!beheadingKill) {
+        if (!BEHEADING_IN_PROGRESS.contains(entity)) {
             return;
         }
-        if (entity.level() instanceof ServerLevel serverLevel) {
-            ItemStack head = getEntityHead(entity);
-            if (!head.isEmpty()) {
-                serverLevel.addFreshEntity(new ItemEntity(serverLevel, entity.getX(), entity.getY(), entity.getZ(), head));
-            }
+        ItemStack head = getEntityHead(entity);
+        if (!head.isEmpty() && drops.stream().noneMatch(drop -> ItemStack.isSameItemSameComponents(drop.getItem(), head))) {
+            ItemEntity drop = new ItemEntity(entity.level(), entity.getX(), entity.getY(), entity.getZ(), head);
+            drop.setDefaultPickUpDelay();
+            entity.level().addFreshEntity(drop);
         }
     }
 

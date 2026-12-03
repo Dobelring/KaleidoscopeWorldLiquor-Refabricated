@@ -32,7 +32,7 @@ public final class ModFuels {
             addBlockFuel(builder, g + "_glass_bar_cabinet");
          }
          // 官方 1.2.0：酒馆折叠梯也在燃料表里
-         builder.add(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("kaleidoscope_tavern", "stepladder")), BURN_TIME);
+         builder.add(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("kaleidoscope_tavern", "stepladder")), 1800);
       });
    }
 
