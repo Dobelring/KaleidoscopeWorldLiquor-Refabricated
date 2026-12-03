@@ -44,7 +44,10 @@ dependencies {
 	modImplementation "maven.modrinth:kaleidoscope-tavern-refabricated:1.2.0.6-fabric+mc1.21.11"
 
 	// JEI（1.21.11 只适配 JEI）
-	modCompileOnly "mezz.jei:jei-1.21.11-fabric:27.48.0.106"
+	modCompileOnly("mezz.jei:jei-1.21.11-fabric:27.55.0.122") {
+		// The published mod JAR already contains the JEI API classes.
+		transitive = false
+	}
 	// Jade
 	modImplementation "maven.modrinth:jade:21.1.6+fabric"
 	// MixinExtras（@ModifyExpressionValue 等，@Expression 需 >=0.5.0-beta.1）
