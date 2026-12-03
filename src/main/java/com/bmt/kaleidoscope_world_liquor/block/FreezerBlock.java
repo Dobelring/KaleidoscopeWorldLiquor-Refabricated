@@ -12,7 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -44,8 +43,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 冰柜：开盖/关盖（潜行）、投料/取料、桶装流体注入/抽取（牛奶桶特判 +
  * 通用 BucketItem.getContent 反查满桶）、红石自动开合（关盖瞬间匹配配方即开工）、
- * 比较器信号。漏斗自动化见 BE 的 WorldlyContainer 实现（下方抽输出，
- * 需碗的配方除外）；流体槽经 Fabric Transfer API 暴露（见 BE）。
+ * 比较器信号。漏斗通过方块实体注册的 Fabric Transfer API 访问输入和输出。
  */
 public class FreezerBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -268,17 +266,6 @@ public class FreezerBlock extends BaseEntityBlock {
             }
         }
         return ItemStack.EMPTY;
-    }
-
-    @Override
-    protected void spawnAfterBreak(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, @NotNull ItemStack tool, boolean dropExperience) {
-        // 官方 1.2.0：有产出或配方在途时不再撒出原料
-        if (level.getBlockEntity(pos) instanceof FreezerBlockEntity be && !be.hasOutput() && !be.hasMatchingRecipe()) {
-            for (int i = 0; i < 4; i++) {
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), be.inputInventory.getStackInSlot(i));
-            }
-        }
-        super.spawnAfterBreak(state, level, pos, tool, dropExperience);
     }
 
     @Override

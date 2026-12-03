@@ -12,13 +12,15 @@ import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
- * 冰柜配方序列化常量。JSON 字段与 1.20.1 完全兼容：
- * type/fluid/fluid_amount/ingredients/result/craft_time/texture/extract_condition。
+ * 冰柜配方支持旧数据包的 extract_condition，保存时使用 carrier。
  * 26.1.2 RecipeSerializer 是 record：注册时 new RecipeSerializer<>(CODEC, STREAM_CODEC)。
  */
 public final class FreezerRecipeSerializer {
+    private static final Identifier DEFAULT_TEXTURE = Identifier.withDefaultNamespace("block/snow");
+
     public static final MapCodec<FreezerRecipe> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     Identifier.CODEC.fieldOf("fluid").forGetter(FreezerRecipe::fluid),
@@ -26,9 +28,11 @@ public final class FreezerRecipeSerializer {
                     Ingredient.CODEC.listOf().optionalFieldOf("ingredients", List.of()).forGetter(FreezerRecipe::ingredients),
                     ItemStackTemplate.CODEC.fieldOf("result").forGetter(FreezerRecipe::result),
                     Codec.INT.optionalFieldOf("craft_time", 200).forGetter(FreezerRecipe::craftTime),
-                    Identifier.CODEC.fieldOf("texture").forGetter(FreezerRecipe::resultTexture),
-                    Ingredient.CODEC.optionalFieldOf("carrier").forGetter(FreezerRecipe::carrier)
-            ).apply(instance, FreezerRecipe::new)
+                    Identifier.CODEC.optionalFieldOf("texture", DEFAULT_TEXTURE).forGetter(FreezerRecipe::resultTexture),
+                    Ingredient.CODEC.optionalFieldOf("carrier").forGetter(FreezerRecipe::carrier),
+                    Ingredient.CODEC.optionalFieldOf("extract_condition").forGetter(recipe -> Optional.<Ingredient>empty())
+            ).apply(instance, (fluid, amount, ingredients, result, time, texture, carrier, legacyCarrier) ->
+                    new FreezerRecipe(fluid, amount, ingredients, result, time, texture, carrier.or(() -> legacyCarrier)))
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, FreezerRecipe> STREAM_CODEC = StreamCodec.composite(

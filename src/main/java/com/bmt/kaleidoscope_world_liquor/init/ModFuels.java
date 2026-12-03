@@ -1,69 +1,39 @@
 package com.bmt.kaleidoscope_world_liquor.init;
 
-import com.bmt.kaleidoscope_world_liquor.KaleidoscopeWorldLiquor;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import com.bmt.kaleidoscope_world_liquor.block.BarCabinetBlock;
+import com.bmt.kaleidoscope_world_liquor.block.BarCellarCabinetBlock;
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 
-/**
- * 官方 1.2.0：家具燃料——全部酒柜/酒窖柜可当燃料烧 300t，顺带把酒馆折叠梯一并注册
- * （官方 NeoForge 走 data map，Forge 线走代码）。
- * <p>
- * 26.3 起原版删了 FuelValues 注册表（fabric-api 的 FuelValueEvents 一并移除），
- * 燃料改为物品 {@code minecraft:cooking_fuel} 组件；组件只能在建物品时给，
- * 覆盖不了外部模组物品，故统一改为 {@link #burnTimeOrZero(Item)} 查表 +
- * {@code AbstractFurnaceBlockEntityMixin} 在 {@code getBurnDuration} 返 0 时回填。
- */
 public final class ModFuels {
-   private static final int BURN_TIME = 300;
-   private static final Map<Item, Integer> FUELS = new HashMap<>();
-   private static boolean initialized;
+    private ModFuels() {
+    }
 
-   private ModFuels() {
-   }
+    public static void register() {
+        DefaultItemComponentEvents.MODIFY.register(context -> {
+            CookingFuel cabinetFuel = cookingFuel(300);
+            context.modify(item -> item instanceof BlockItem blockItem
+                            && (blockItem.getBlock() instanceof BarCabinetBlock
+                            || blockItem.getBlock() instanceof BarCellarCabinetBlock),
+                    (components, item) -> components.set(DataComponents.COOKING_FUEL, cabinetFuel));
 
-   public static void register() {
-      // 延迟到首次查询再填表：26.3 在 onInitialize 阶段物品组件尚未绑定，
-      // 此处立刻 getDefaultInstance 会 NPE（26.1.2/26.2 走 FuelValueEvents 回调是晚绑定，无此问题）
-   }
+            var stepladder = BuiltInRegistries.ITEM.getValue(
+                    Identifier.fromNamespaceAndPath("kaleidoscope_tavern", "stepladder"));
+            if (stepladder != null && stepladder != Items.AIR) {
+                context.modify(stepladder,
+                        components -> components.set(DataComponents.COOKING_FUEL, cookingFuel(1800)));
+            }
+        });
+    }
 
-   private static synchronized void init() {
-      if (initialized) {
-         return;
-      }
-      initialized = true;
-      List<String> woods = List.of("oak", "birch", "spruce", "dark_oak", "cherry", "jungle", "acacia", "mangrove",
-            "pale_oak", "poplar", "bamboo", "crimson", "warped");
-      for (String wood : woods) {
-         addBlockFuel(wood + "_bar_cabinet");
-         addBlockFuel(wood + "_cellar_cabinet");
-         addBlockFuel(wood + "_glass_bar_cabinet");
-      }
-
-      // 官方 1.2.0：酒馆折叠梯也在燃料表里
-      Item stepladder = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("kaleidoscope_tavern", "stepladder"));
-      if (stepladder != null && stepladder != Items.AIR) {
-         FUELS.put(stepladder, BURN_TIME);
-      }
-   }
-
-   private static void addBlockFuel(String path) {
-      Block block = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(KaleidoscopeWorldLiquor.MOD_ID, path));
-      if (!block.asItem().getDefaultInstance().isEmpty()) {
-         FUELS.put(block.asItem(), BURN_TIME);
-      }
-   }
-
-   /** mixin 查询口：非燃料返回 -1（与原版「无组件即 0」区分）。 */
-   public static int burnTimeOrZero(Item item) {
-      if (!initialized) {
-         init();
-      }
-      return FUELS.getOrDefault(item, -1);
-   }
+    private static CookingFuel cookingFuel(int ticks) {
+        return new CookingFuel(new ResolvableInt.Constant(ticks), new ResolvableFloat.Constant(1.0F));
+    }
 }
