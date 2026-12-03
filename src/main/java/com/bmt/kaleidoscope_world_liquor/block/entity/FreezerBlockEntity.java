@@ -9,8 +9,15 @@ import com.bmt.kaleidoscope_world_liquor.init.ModRecipes;
 import com.bmt.kaleidoscope_world_liquor.inventory.SimpleItemHandler;
 import com.bmt.kaleidoscope_world_liquor.util.ItemUtils;
 import java.util.List;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.base.SingleStackStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.registries.Registries;
@@ -191,6 +198,117 @@ public class FreezerBlockEntity extends BlockEntity {
    private boolean redstonePowered = false;
    private ResourceLocation pendingRecipeId = null;
    private boolean needsRecipeRestore = false;
+
+   private final Storage<FluidVariant> fluidStorage = this.tank.asStorage(
+      () -> !this.isWorking() && !this.hasOutput(), () -> !this.isWorking());
+   private final Storage<ItemVariant> inputStorage = new CombinedStorage<>(List.of(
+      new InputSlot(3), new InputSlot(2), new InputSlot(1), new InputSlot(0))) {
+      @Override
+      public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
+         long inserted = 0;
+         // Inputs go into the first free slot. Extraction starts at the last occupied slot.
+         for (InputSlot slot : this.parts.reversed()) {
+            inserted += slot.insert(resource, maxAmount - inserted, transaction);
+            if (inserted == maxAmount) {
+               break;
+            }
+         }
+         return inserted;
+      }
+   };
+   private final Storage<ItemVariant> outputStorage = new OutputSlot();
+
+   public Storage<FluidVariant> getFluidStorage() {
+      return this.fluidStorage;
+   }
+
+   public Storage<ItemVariant> getItemStorage(Direction side) {
+      return side == Direction.DOWN ? this.outputStorage : this.inputStorage;
+   }
+
+   private final class InputSlot extends SingleStackStorage {
+      private final int slot;
+
+      private InputSlot(int slot) {
+         this.slot = slot;
+      }
+
+      @Override
+      protected ItemStack getStack() {
+         return inputInventory.getStackInSlot(this.slot);
+      }
+
+      @Override
+      protected void setStack(ItemStack stack) {
+         boolean wasSuppressed = suppressInputUpdates;
+         suppressInputUpdates = true;
+         try {
+            inputInventory.setStackInSlot(this.slot, stack);
+         } finally {
+            suppressInputUpdates = wasSuppressed;
+         }
+      }
+
+      @Override
+      public boolean supportsInsertion() {
+          return !isWorking() && !hasOutput();
+      }
+
+      @Override
+      protected boolean canInsert(ItemVariant resource) {
+         return inputInventory.isItemValid(this.slot, resource.toStack());
+      }
+
+      @Override
+      public boolean supportsExtraction() {
+         return !isWorking();
+      }
+
+      @Override
+      protected boolean canExtract(ItemVariant resource) {
+         return !isWorking() && ItemUtils.getContainerItem(this.getStack()) == Items.AIR;
+      }
+
+      @Override
+      protected int getCapacity(ItemVariant resource) {
+         return inputInventory.getSlotLimit(this.slot);
+      }
+
+      @Override
+      protected void onFinalCommit() {
+         onInputChanged(this.slot);
+      }
+   }
+
+   private final class OutputSlot extends SingleStackStorage {
+      @Override
+      protected ItemStack getStack() {
+         if (outputCount > 0 && currentRecipeHolder != null && currentRecipeHolder.value().getCarrier().isEmpty()) {
+            return currentRecipeHolder.value().getResultItem(level.registryAccess()).copyWithCount(outputCount);
+         }
+         return ItemStack.EMPTY;
+      }
+
+      @Override
+      protected void setStack(ItemStack stack) {
+         outputCount = stack.getCount();
+      }
+
+      @Override
+      public boolean supportsInsertion() {
+         return false;
+      }
+
+      @Override
+      protected boolean canInsert(ItemVariant resource) {
+         return false;
+      }
+
+      @Override
+      protected void onFinalCommit() {
+         onOutputChanged();
+      }
+   }
 
    public FreezerBlockEntity(BlockPos pos, BlockState state) {
       super(ModBlockEntities.FREEZER_BE, pos, state);
@@ -705,17 +823,21 @@ public class FreezerBlockEntity extends BlockEntity {
       return this.maxOutputCount;
    }
 
+   private void onOutputChanged() {
+      this.setChanged();
+      if (this.level != null && !this.level.isClientSide) {
+         this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+         this.level.updateNeighborsAt(this.worldPosition, this.getBlockState().getBlock());
+         this.checkForMatchingRecipe();
+      }
+   }
+
    /** 漏斗/管道自动取产物的扣减入口（条件产物在 FreezerTransfer 侧已被拦截，不会走到这里）。 */
    public void consumeOutput(int count) {
       if (this.outputCount > 0 && this.currentRecipeHolder != null
          && this.currentRecipeHolder.value().getCarrier().isEmpty()) {
          this.outputCount = Math.max(0, this.outputCount - count);
-         this.setChanged();
-         if (this.level != null && !this.level.isClientSide) {
-            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
-            this.level.updateNeighborsAt(this.worldPosition, this.getBlockState().getBlock());
-            this.checkForMatchingRecipe();
-         }
+         this.onOutputChanged();
       }
    }
 }

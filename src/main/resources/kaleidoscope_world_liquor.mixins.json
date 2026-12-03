@@ -7,6 +7,9 @@
     "minVersion": "0.5.4"
   },
   "mixins": [
+    "LivingEntityDropsMixin",
+    "ServerLevelDropsMixin",
+    "GroundCritMixin",
     "BarrelBlockEntityMixin",
     "MultiJumpFallDamageMixin",
     "LivingEntityFrostWalkerMixin",
@@ -25,7 +28,11 @@
     "accessor.BrushableBlockEntityAccessor",
     "ShakerItemMixin",
     "BottleBlockItemMixin",
-    "LootTableLuckMixin"
+    "LootTableLuckMixin",
+    "accessor.LootTableAccessor",
+    "accessor.LootItemAccessor",
+    "accessor.LootPoolSingletonContainerAccessor",
+    "accessor.CompositeEntryBaseAccessor"
   ],
   "client": [
     "ClientPlayerEntityMixin",

@@ -16,6 +16,8 @@ import com.bmt.kaleidoscope_world_liquor.init.ModRecipes;
 import com.bmt.kaleidoscope_world_liquor.init.ModSounds;
 import com.bmt.kaleidoscope_world_liquor.integration.KaleidoscopeDollIntegration;
 import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry;
+import com.bmt.kaleidoscope_world_liquor.init.smc.SMCCreativeTabEvents;
+import com.bmt.kaleidoscope_world_liquor.init.smc.SMCLootTableEvents;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.config.ModConfig.Type;
@@ -36,6 +38,8 @@ public class KaleidoscopeWorldLiquor implements ModInitializer {
       ModPaintings.registerPaintings();
       ModRecipes.registerRecipes();
       ModCompatItems.register();
+      SMCCreativeTabEvents.register();
+      SMCLootTableEvents.register();
       ModCreativeModeTabs.registerTabs();
       ModEffects.registerEffects();
       KaleidoscopeDollIntegration.register();

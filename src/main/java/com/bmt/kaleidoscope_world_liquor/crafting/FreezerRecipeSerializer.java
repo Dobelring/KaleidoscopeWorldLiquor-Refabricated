@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -42,12 +43,15 @@ public class FreezerRecipeSerializer implements RecipeSerializer<FreezerRecipe> 
             ItemStack.CODEC.fieldOf("result").forGetter(FreezerRecipe::getResultItem),
             Codec.INT.optionalFieldOf("craft_time", 200).forGetter(FreezerRecipe::getCraftTime),
             TEXTURE_CODEC.optionalFieldOf("texture", DEFAULT_TEXTURE).forGetter(FreezerRecipe::getResultTexture),
-            Ingredient.CODEC.optionalFieldOf("carrier", Ingredient.EMPTY).forGetter(FreezerRecipe::getCarrier)
+            Ingredient.CODEC.optionalFieldOf("carrier").forGetter(recipe ->
+               recipe.getCarrier().isEmpty() ? Optional.empty() : Optional.of(recipe.getCarrier())),
+            Ingredient.CODEC.optionalFieldOf("extract_condition").forGetter(recipe -> Optional.<Ingredient>empty())
          )
          .apply(
             instance,
-            (fluid, fluidAmount, ingredients, resultItem, craftTime, resultTexture, carrier) -> new FreezerRecipe(
-               new FluidStack(fluid, fluidAmount), ingredients, resultItem, craftTime, resultTexture, carrier
+            (fluid, fluidAmount, ingredients, resultItem, craftTime, resultTexture, carrier, legacyCarrier) -> new FreezerRecipe(
+               new FluidStack(fluid, fluidAmount), ingredients, resultItem, craftTime, resultTexture,
+               carrier.or(() -> legacyCarrier).orElse(Ingredient.EMPTY)
             )
          )
    );

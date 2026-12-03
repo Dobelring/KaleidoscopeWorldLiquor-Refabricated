@@ -73,9 +73,7 @@ public class EventHandlers {
    private static final TagKey<Block> ORES_TAG = TagKey.create(
       BuiltInRegistries.BLOCK.key(), ResourceLocation.fromNamespaceAndPath("c", "ores")
    );
-   private static final Set<UUID> BEHEADED_ENTITIES = new HashSet<>();
    private static final Set<UUID> BEHEADING_PROCESSING = new HashSet<>();
-   private static final Set<UUID> CRIT_PROCESSING = new HashSet<>();
    private static final Set<UUID> DOUBLE_DAMAGE_PROCESSING = new HashSet<>();
 
    /**
@@ -101,8 +99,6 @@ public class EventHandlers {
       MusicDiscEvents.register();
       DollInteractionEvents.register();
       ServerLivingEntityEvents.ALLOW_DAMAGE.register(EventHandlers::onLivingIncomingDamage);
-      ServerLivingEntityEvents.AFTER_DAMAGE.register(EventHandlers::onLivingDamageAfter);
-      ServerLivingEntityEvents.AFTER_DEATH.register(EventHandlers::onLivingDeath);
       PlayerBlockBreakEvents.AFTER.register(EventHandlers::onBlockBreak);
       PlayerTickEvents.END.register(EventHandlers::onPlayerTick);
       // 飞行认领：登录按存档 mayfly/flying 对账（孤儿飞行由两段式回收兜底），断开清理
@@ -149,24 +145,25 @@ public class EventHandlers {
             double extraChance = amplifier * 0.03;
             double totalChance = baseChance + extraChance;
             if (RANDOM.nextDouble() < totalChance) {
-               BEHEADED_ENTITIES.add(target.getUUID());
                BEHEADING_PROCESSING.add(target.getUUID());
-               float healthBefore = target.getHealth();
-               DamageSource killSource = attacker instanceof Player player
-                  ? target.damageSources().playerAttack(player)
-                  : target.damageSources().mobAttack(attacker);
-               target.hurt(killSource, 10000.0F);
-               float healthAfter = target.getHealth();
-               if (Float.isNaN(healthAfter) || healthAfter >= healthBefore) {
-                  target.setHealth(1.0F);
-                  target.hurt(killSource, 2.0F);
-                  if (target.isAlive()) {
-                     target.setHealth(0.0F);
-                     target.die(source);
+               try {
+                  float healthBefore = target.getHealth();
+                  DamageSource killSource = attacker instanceof Player player
+                     ? target.damageSources().playerAttack(player)
+                     : target.damageSources().mobAttack(attacker);
+                  target.hurt(killSource, 10000.0F);
+                  float healthAfter = target.getHealth();
+                  if (Float.isNaN(healthAfter) || healthAfter >= healthBefore) {
+                     target.setHealth(1.0F);
+                     target.hurt(killSource, 2.0F);
+                     if (target.isAlive()) {
+                        target.setHealth(0.0F);
+                        target.die(source);
+                     }
                   }
+               } finally {
+                  BEHEADING_PROCESSING.remove(target.getUUID());
                }
-
-               BEHEADING_PROCESSING.remove(target.getUUID());
                return false;
             }
          }
@@ -174,49 +171,24 @@ public class EventHandlers {
       return true;
    }
 
-   private static void onLivingDamageAfter(LivingEntity target, DamageSource source, float dealt, float originalAmount, boolean blockedByShield) {
-      if (target.level().isClientSide || CRIT_PROCESSING.contains(target.getUUID())) {
-         return;
+   public static float applyGroundCrit(LivingEntity target, DamageSource source, float damage) {
+      if (damage <= 0.0F || !(source.getDirectEntity() instanceof LivingEntity attacker) || !isMeleeAttack(source)) {
+         return damage;
       }
-
-      // 官方 1.2.0：地面暴击放宽为任意持效果生物（玩家播原版暴击，其余播音效+粒子）
-      if (source.getDirectEntity() instanceof LivingEntity attacker
-         && attacker.hasEffect(ModEffects.GROUND_CRIT_EFFECT)
-         && isMeleeAttack(source)) {
-         int critAmplifier = attacker.getEffect(ModEffects.GROUND_CRIT_EFFECT).getAmplifier();
-         double baseCritChance = 0.2;
-         double extraCritChance = critAmplifier * 0.1;
-         double totalCritChance = baseCritChance + extraCritChance;
-         if (!isVanillaCrit(attacker) && RANDOM.nextDouble() < totalCritChance) {
-            CRIT_PROCESSING.add(target.getUUID());
-            try {
-               if (attacker instanceof Player player) {
-                  player.crit(target);
-                  if (target.isAlive()) {
-                     target.hurt(target.damageSources().playerAttack(player), originalAmount * 0.5F);
-                  }
-               } else {
-                  spawnCritEffect(target);
-                  if (target.isAlive()) {
-                     target.hurt(target.damageSources().mobAttack(attacker), originalAmount * 0.5F);
-                  }
-               }
-            } finally {
-               CRIT_PROCESSING.remove(target.getUUID());
-            }
-         }
+      var effect = attacker.getEffect(ModEffects.GROUND_CRIT_EFFECT);
+      if (effect == null || isVanillaCrit(attacker)
+         || attacker.getRandom().nextDouble() >= 0.2 + effect.getAmplifier() * 0.1) {
+         return damage;
       }
-   }
-
-   private static void spawnCritEffect(LivingEntity target) {
-      net.minecraft.world.level.Level level = target.level();
-      level.playSound(null, target.getX(), target.getY(), target.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.5F);
-      for (int i = 0; i < 5; i++) {
-         double x = target.getX() + (level.random.nextDouble() - 0.5) * 2.0;
-         double y = target.getY() + target.getBbHeight() * 0.5 + level.random.nextDouble();
-         double z = target.getZ() + (level.random.nextDouble() - 0.5) * 2.0;
-         level.addParticle(net.minecraft.core.particles.ParticleTypes.CRIT, x, y, z, 0.0, -0.1, 0.0);
+      if (attacker instanceof Player player) {
+         player.crit(target);
+      } else if (target.level() instanceof ServerLevel level) {
+         level.playSound(null, target.getX(), target.getY(), target.getZ(),
+            net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.5F);
+         level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, target.getX(),
+            target.getY() + target.getBbHeight() * 0.5, target.getZ(), 5, 0.5, 0.5, 0.5, 0.1);
       }
+      return damage * 1.5F;
    }
 
    private static boolean isMeleeAttack(DamageSource source) {
@@ -236,7 +208,7 @@ public class EventHandlers {
          && player.getDeltaMovement().y < 0.0;
    }
 
-   private static void onLivingDeath(LivingEntity entity, DamageSource source) {
+   public static void onLivingDrops(LivingEntity entity, DamageSource source, List<ItemEntity> drops) {
       if (entity.level().isClientSide) {
          return;
       }
@@ -246,8 +218,7 @@ public class EventHandlers {
          int amplifier = attacker.getEffect(ModEffects.TREASURE_GUIDE_EFFECT).getAmplifier();
          double totalChance = Math.min(0.15 + amplifier * 0.05, 1.0);
          if (RANDOM.nextDouble() < totalChance) {
-            List<ItemEntity> drops = entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(2.0), itemEntity -> itemEntity.isAlive());
-            for (ItemEntity itemEntity : new ArrayList<>(drops)) {
+            for (ItemEntity itemEntity : drops) {
                ItemStack extraStack = itemEntity.getItem().copy();
                ItemEntity extraEntity = new ItemEntity(itemEntity.level(), itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), extraStack);
                extraEntity.setDefaultPickUpDelay();
@@ -257,8 +228,7 @@ public class EventHandlers {
       }
 
       // 斩首头颅掉落
-      if (BEHEADED_ENTITIES.remove(entity.getUUID())) {
-         List<ItemEntity> drops = entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(2.0), itemEntity -> itemEntity.isAlive());
+      if (BEHEADING_PROCESSING.contains(entity.getUUID())) {
          addBeheadingHeadIfMissing(entity, drops);
       }
    }

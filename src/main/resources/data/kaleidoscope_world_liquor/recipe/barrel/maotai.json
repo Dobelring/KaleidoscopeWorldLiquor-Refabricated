@@ -1,4 +1,10 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": ["kaleidoscope_cookery"]
+    }
+  ],
   "type": "kaleidoscope_tavern:barrel",
   "carrier": {
     "item": "kaleidoscope_tavern:empty_bottle"
