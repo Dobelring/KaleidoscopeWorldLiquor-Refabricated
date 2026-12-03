@@ -56,6 +56,9 @@ repositories {
 	maven {
 		name = "Ladysnake Libs"
 		url = 'https://maven.ladysnake.org/releases'
+		content {
+			excludeGroup "io.github.fabricators_of_create.Porting-Lib"
+		}
 	}
 	maven {
 		url = "https://mvn.devos.one/releases/" // Porting Lib
@@ -100,7 +103,8 @@ dependencies {
 
 	// Optional compat integrations (compileOnly - guarded at runtime by isModLoaded)
 	modCompileOnly("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") {
-		exclude(group: "net.fabricmc.fabric-api")
+		// The published mod JAR already contains the JEI API classes.
+		transitive = false
 	}
 	modCompileOnly("maven.modrinth:jade:${project.jade_version}") {
 		exclude(group: "net.fabricmc.fabric-api")
