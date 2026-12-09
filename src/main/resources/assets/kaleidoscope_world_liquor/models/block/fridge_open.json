@@ -29,9 +29,9 @@
 			}
 		},
 		{
-			"from": [0, 13, -3],
-			"to": [16, 29, 0],
-			"rotation": {"angle": 0, "axis": "x", "origin": [0, 13, 0]},
+			"from": [0, 13, -2.9],
+			"to": [16, 29, 0.1],
+			"rotation": {"angle": 0, "axis": "x", "origin": [0, 13, 0.1]},
 			"faces": {
 				"north": {"uv": [0, 0, 16, 16], "rotation": 180, "texture": "#2"},
 				"east": {"uv": [16, 0, 0, 3], "rotation": 90, "texture": "#1"},
