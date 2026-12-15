@@ -22,6 +22,8 @@
       "com.bmt.kaleidoscope_world_liquor.client.KaleidoscopeWorldLiquorClient"
     ],
     "rei_client": ["com.bmt.kaleidoscope_world_liquor.compat.rei.ModREIClientPlugin"],
+    "rrv": ["com.bmt.kaleidoscope_world_liquor.compat.rrv.ModRRVCommonPlugin"],
+    "rrv_client": ["com.bmt.kaleidoscope_world_liquor.compat.rrv.ModRRVPlugin"],
     "jei_mod_plugin": [
       "com.bmt.kaleidoscope_world_liquor.compat.jei.ModJeiPlugin"
     ],

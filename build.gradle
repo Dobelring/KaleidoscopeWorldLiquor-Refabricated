@@ -47,6 +47,7 @@ dependencies {
     compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}") { transitive = false }
     compileOnly("dev.architectury:architectury-fabric:20.0.7") { transitive = false }
     compileOnly("me.shedaniel.cloth:basic-math:0.6.1") { transitive = false }
+    compileOnly("maven.modrinth:rrv:${project.rrv_version}") { transitive = false }
 
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
