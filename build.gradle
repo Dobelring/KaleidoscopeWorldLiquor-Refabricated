@@ -10,6 +10,17 @@ base {
 }
 
 repositories {
+    maven {
+        url = "https://maven.architectury.dev"
+        content { includeGroup "dev.architectury" }
+    }
+    maven {
+        url = "https://maven.shedaniel.me"
+        content {
+            includeGroup "me.shedaniel"
+            includeGroup "me.shedaniel.cloth"
+        }
+    }
 	mavenCentral()
 	maven {
 		name = "Fuzs Mod Resources"
@@ -29,6 +40,10 @@ loom {
 }
 
 dependencies {
+    modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}") { transitive = false }
+    modCompileOnly("dev.architectury:architectury-fabric:19.0.1") { transitive = false }
+    compileOnly("me.shedaniel.cloth:basic-math:0.6.1") { transitive = false }
+
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()
