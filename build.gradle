@@ -41,6 +41,9 @@ repositories {
 }
 
 dependencies {
+    modCompileOnly("dev.architectury:architectury-fabric:13.0.8") { transitive = false }
+    compileOnly("me.shedaniel.cloth:basic-math:0.6.1") { transitive = false }
+
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
