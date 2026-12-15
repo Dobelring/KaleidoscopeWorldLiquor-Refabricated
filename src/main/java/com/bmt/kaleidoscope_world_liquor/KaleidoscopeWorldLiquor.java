@@ -45,10 +45,7 @@ public final class KaleidoscopeWorldLiquor implements ModInitializer {
         ModItems.register();
         ModBlockEntities.register();
         ModRecipes.register();
-        // 客户端配方同步（tavern 同款：JEI 在场才需要；不开 JEI 查询走不到同步表也无妨）
-        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jei")) {
-            com.bmt.kaleidoscope_world_liquor.compat.jei.ModJeiPlugin.syncRecipes();
-        }
+        net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(ModRecipes.FREEZER_SERIALIZER);
         ModEffects.register();
         ModEnchantments.register();
         DollIntegration.register();

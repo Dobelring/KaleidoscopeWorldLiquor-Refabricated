@@ -16,6 +16,7 @@ import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import com.bmt.kaleidoscope_world_liquor.compat.FreezerDisplayItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -48,27 +49,6 @@ public class FreezerCategory implements IRecipeCategory<RecipeHolder<FreezerReci
         this.iconDraw = guiHelper.createDrawableItemStack(ModItems.FREEZER.getDefaultInstance());
     }
 
-    /** 按流体反查满桶物品（与 FreezerBlock.findBucketFor 同逻辑） */
-    private static ItemStack findBucketFor(net.minecraft.world.level.material.Fluid fluid) {
-        if (fluid == com.bmt.kaleidoscope_world_liquor.fluids.MilkFluid.STILL) {
-            return new ItemStack(net.minecraft.world.item.Items.MILK_BUCKET);
-        }
-        if (fluid == net.minecraft.world.level.material.Fluids.WATER) {
-            return new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET);
-        }
-        if (fluid == net.minecraft.world.level.material.Fluids.LAVA) {
-            return new ItemStack(net.minecraft.world.item.Items.LAVA_BUCKET);
-        }
-        for (var entry : BuiltInRegistries.ITEM.entrySet()) {
-            if (entry.getValue() instanceof net.minecraft.world.item.BucketItem b
-                    && !(entry.getValue() instanceof net.minecraft.world.item.MobBucketItem)
-                    && b.getContent() == fluid) {
-                return new ItemStack(entry.getValue());
-            }
-        }
-        return ItemStack.EMPTY;
-    }
-
     public static List<RecipeHolder<FreezerRecipe>> getRecipes() {
         if (Minecraft.getInstance().level == null) {
             return List.of();
@@ -96,7 +76,7 @@ public class FreezerCategory implements IRecipeCategory<RecipeHolder<FreezerReci
         var fluid = BuiltInRegistries.FLUID.get(r.fluid()).orElse(null);
         if (fluid != null) {
             // 1.20.1 原版优先显示满桶物品图标（getBucket()），无桶才画流体
-            ItemStack bucket = findBucketFor(fluid.value());
+            ItemStack bucket = FreezerDisplayItems.findBucketFor(fluid.value());
             if (!bucket.isEmpty()) {
                 builder.addSlot(RecipeIngredientRole.INPUT, 10, 9).addItemStack(bucket);
             } else {
