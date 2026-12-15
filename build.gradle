@@ -21,6 +21,10 @@ repositories {
             includeGroup "me.shedaniel.cloth"
         }
     }
+    maven {
+        url = "https://maven.cassian.cc"
+        content { includeGroup "cc.cassian.rrv" }
+    }
 	mavenCentral()
 	maven {
 		name = "Fuzs Mod Resources"
@@ -43,6 +47,7 @@ dependencies {
     modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}") { transitive = false }
     modCompileOnly("dev.architectury:architectury-fabric:19.0.1") { transitive = false }
     compileOnly("me.shedaniel.cloth:basic-math:0.6.1") { transitive = false }
+    modCompileOnly("cc.cassian.rrv:reliable-recipe-viewer-fabric:${project.rrv_version}") { transitive = false }
 
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
