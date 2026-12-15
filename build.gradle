@@ -74,6 +74,8 @@ repositories {
 }
 
 dependencies {
+    modCompileOnly("maven.modrinth:emi:${project.emi_version}") { transitive = false }
+
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -109,7 +111,6 @@ dependencies {
 	modCompileOnly("maven.modrinth:jade:${project.jade_version}") {
 		exclude(group: "net.fabricmc.fabric-api")
 	}
-	// EMI 插件未移植（实例用 JEI；官方 1.1.11 也无 EMI 插件），无 compile 依赖
 	// Create (soft integration: Ponder 场景 + contraption 行为 + 龙头 TapBlockMixin)
 	// 注意：createmod.net 的 com.simibubi.create:create-fabric 坐标在 1.20.1 上 404，
 	// 走 Modrinth maven（版本号即 Modrinth 的 version_number）
