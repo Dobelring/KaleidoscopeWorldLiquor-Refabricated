@@ -10,7 +10,7 @@
 
 ## Overview
 ![Minecraft](https://img.shields.io/badge/Minecraft-Java%20Edition-brightgreen)
-![Fabric](https://img.shields.io/badge/1.20.1%20%7C%201.21.1%20%7C%201.21.11%20%7C%2026.1.2%20%7C%2026.2%20%7C%2026.3%20%7C%2026.4.1-orange)
+![Fabric](https://img.shields.io/badge/Fabric-1.20.1%20%7C%201.21.1%20%7C%201.21.11%20%7C%2026.x-orange)
 ![License](https://img.shields.io/badge/License-MIT_+_CC_BY--NC--ND_4.0-lightgrey)
 
 ## Content
@@ -23,7 +23,7 @@
 - **Paintings**: 8 community author paintings.
 
 ## Compat
-- **RRV** 9.0.4+26.4-fabric supports freezer recipes on 26.4.1-rc-3.
+- **RRV** supports freezer recipes.
 - **JEI** integration is compile-only. MezzConfig 0.7.3 and 0.7.4 require Minecraft 26.4 and prevent startup on 26.4.1-rc-3.
 - **Jade**: shows the freezer's remaining time.
 - **SMC (星喵工艺)**: Iced Tea (劲凉冰红茶) brew block + item.
@@ -31,7 +31,7 @@
 - **Kaleidoscope Doll (森罗物语：玩偶)**: 6 contributor dolls (doll_0 ~ doll_5) with author tooltips, craftable from pink wool in a stonecutter; feed them Pochi Pudding for a surprise.
 
 ## Build
-The `26.4.1-fabric` branch targets Minecraft 26.4.1. It currently builds against **26.4.1-rc-3** with JDK 26 and emits Java 25 bytecode.
+The `26.4.1-fabric` branch targets Minecraft 26.x. It currently builds against **26.4.1-rc-3** with JDK 26 and emits Java 25 bytecode.
 
 Build the matching Tavern revision first. Run these commands from the World Liquor checkout in Bash. If the sibling checkout already exists at this revision, skip the two Git commands.
 
