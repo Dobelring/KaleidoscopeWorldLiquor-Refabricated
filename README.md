@@ -10,7 +10,7 @@
 
 ## Overview
 ![Minecraft](https://img.shields.io/badge/Minecraft-Java%20Edition-brightgreen)
-![Fabric](https://img.shields.io/badge/1.20.1%20%7C%201.21.1%20%7C%201.21.11%20%7C%2026.1.2%20%7C%2026.2%20%7C%2026.3-orange)
+![Fabric](https://img.shields.io/badge/Fabric-1.20.1%20%7C%201.21.1%20%7C%201.21.11%20%7C%2026.x-orange)
 ![License](https://img.shields.io/badge/License-MIT_+_CC_BY--NC--ND_4.0-lightgrey)
 
 ## Content
@@ -30,7 +30,7 @@
 - **Kaleidoscope Doll (森罗物语：玩偶)**: 6 contributor dolls (doll_0 ~ doll_5) with author tooltips, craftable from pink wool in a stonecutter; feed them Pochi Pudding for a surprise.
 
 ## Build
-Targets **Minecraft 26.3 (Fabric)** — branch `26.3-fabric`. Requires **JDK 25**.
+Targets **Minecraft 26.x (Fabric)** — branch `26.3-fabric`. Requires **JDK 25**.
 
 Dependency jars (Kaleidoscope Tavern, Kaleidoscope Doll) are committed under `libs/` and referenced directly by `build.gradle`.
 
