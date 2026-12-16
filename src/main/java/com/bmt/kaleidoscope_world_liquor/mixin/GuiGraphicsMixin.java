@@ -4,7 +4,6 @@ import com.bmt.kaleidoscope_world_liquor.event.MiscEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -39,6 +38,6 @@ public abstract class GuiGraphicsMixin {
         long gameTime = level.getGameTime();
         return cooldownUntil <= gameTime
             ? cooldownPercent
-            : Mth.clamp((float) (cooldownUntil - gameTime) / MiscEvents.COOLDOWN_TICKS, 0.0F, 1.0F);
+            : Math.clamp((float) (cooldownUntil - gameTime) / MiscEvents.COOLDOWN_TICKS, 0.0F, 1.0F);
     }
 }

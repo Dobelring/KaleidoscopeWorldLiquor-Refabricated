@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 
 /**
@@ -19,7 +20,9 @@ public class RandomBrewLevelFunction implements LootItemFunction {
     public static final RandomBrewLevelFunction INSTANCE = new RandomBrewLevelFunction();
     public static final MapCodec<RandomBrewLevelFunction> CODEC = MapCodec.unit(INSTANCE);
 
-    public RandomBrewLevelFunction() {
+    @Override
+    public void validate(ValidationContext context) {
+        // 固定等级范围，无需验证外部引用。
     }
 
     @Override

@@ -7,7 +7,7 @@ import com.github.ysbbbbbb.kaleidoscopetavern.util.fluids.CustomFluidTank;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -85,7 +85,7 @@ public final class FreezerFluidProviders {
 
         @Override
         public void extractRenderState(@NotNull GuiGraphicsExtractor extractor, int x, int y, float partialTick) {
-            extractor.blitSprite(RenderPipelines.GUI_TEXTURED, MILK_STILL_TEXTURE, x, y, SIZE, SIZE);
+            extractor.blitSprite(GuiPipeline.TEXTURED, MILK_STILL_TEXTURE, x, y, SIZE, SIZE);
         }
 
         @Override

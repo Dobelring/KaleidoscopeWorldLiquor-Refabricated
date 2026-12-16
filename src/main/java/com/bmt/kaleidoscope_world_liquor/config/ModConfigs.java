@@ -1,11 +1,11 @@
 package com.bmt.kaleidoscope_world_liquor.config;
 
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * 模组配置（ForgeConfigAPIPort v5，原版只有 enableModdedEffects 一项）。
+ * 模组配置（ForgeConfigAPIPort v6，原版只有 enableModdedEffects 一项）。
  */
 public final class ModConfigs {
     private ModConfigs() {
@@ -23,6 +23,6 @@ public final class ModConfigs {
 
     public static void register() {
         ConfigRegistry.INSTANCE.register(com.bmt.kaleidoscope_world_liquor.KaleidoscopeWorldLiquor.MOD_ID,
-                ModConfig.Type.COMMON, init());
+                ModConfig.Type.LOCAL, init());
     }
 }

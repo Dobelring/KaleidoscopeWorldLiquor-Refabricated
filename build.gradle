@@ -45,7 +45,7 @@ loom {
 
 dependencies {
     compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}") { transitive = false }
-    compileOnly("dev.architectury:architectury-fabric:22.0.3") { transitive = false }
+    compileOnly("dev.architectury:architectury-fabric:23.0.1") { transitive = false }
     compileOnly("me.shedaniel.cloth:basic-math:0.6.1") { transitive = false }
     compileOnly("maven.modrinth:rrv:${project.rrv_version}") { transitive = false }
 
@@ -60,13 +60,19 @@ dependencies {
 	implementation ("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${project.forge_config_api_version}")
 
 	// Kaleidoscope Tavern (前置酒馆)
-	implementation "maven.modrinth:kaleidoscope-tavern-refabricated:1.2.0.15-fabric+mc26.3"
+	def tavernDir = findProperty("tavernDir") ?: "../KaleidoscopeTavern-Refabricated-26.4.1-fabric"
+	def tavernJar = file("${tavernDir}/build/libs/kaleidoscope_tavern-${project.tavern_version}.jar")
+	if (tavernJar.exists()) {
+		implementation files(tavernJar)
+	} else {
+		implementation "maven.modrinth:kaleidoscope-tavern-refabricated:${project.tavern_version}"
+	}
 
 	// Create Fly（第三方 Create Fabric 移植）软联动：装置上的酒柜/吧台凳交互 + 冰柜 Ponder 场景。
 	// 入口点按 isModLoaded("create") 守卫，未装 Create 时相关类不会被加载。
 	compileOnly "maven.modrinth:create-fly:${project.create_version}"
 
-	// JEI（compileOnly）
+	// JEI 的 MezzConfig 0.7.3 / 0.7.4 依赖仅接受 26.4，开发运行时不加载。
 	compileOnly "mezz.jei:jei-${project.jei_version}"
 	// Jade
 	implementation "maven.modrinth:jade:${project.jade_version}"

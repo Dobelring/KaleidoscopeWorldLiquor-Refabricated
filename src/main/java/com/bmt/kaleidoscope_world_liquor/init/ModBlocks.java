@@ -18,7 +18,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -57,14 +58,12 @@ public final class ModBlocks {
     }
 
     private static Block drinkReg(String name, double height, double inset) {
-        // 26.1.2 tavern DrinkBlock.Builder.setId 收纯名称字符串；方块内部 Properties 以
-        // tavern 命名空间生成描述键（block.kaleidoscope_tavern.<name>），liquor lang 已补齐键。
-        // 注册键仍为 liquor 命名空间（commonReg→register(key, ...)）。
-        return commonReg(name, p -> DrinkBlock.create()
-                .setId(name)
+        ResourceKey<Block> key = PortHelper.createBlockId(name);
+        return Registry.register(BuiltInRegistries.BLOCK, key, DrinkBlock.create()
+                .setId(key)
                 .maxCount(4)
                 .shapes(drinkShapes(height, inset))
-                .build(), BlockBehaviour.Properties.of());
+                .build());
     }
 
     // ========== 15 名酒（DrinkBlock 复用前置 tavern 类，liquor ns 注册） ==========
@@ -95,11 +94,12 @@ public final class ModBlocks {
     }
 
     private static Block canDrinkReg(String name, double height) {
-        return commonReg(name, p -> DrinkBlock.create()
-                .setId(name)
+        ResourceKey<Block> key = PortHelper.createBlockId(name);
+        return Registry.register(BuiltInRegistries.BLOCK, key, DrinkBlock.create()
+                .setId(key)
                 .maxCount(4)
                 .shapes(canShapes(height))
-                .build(), BlockBehaviour.Properties.of());
+                .build());
     }
 
     public static final Block COOL_TEA = canDrinkReg("cool_tea", 14.0);
@@ -109,7 +109,7 @@ public final class ModBlocks {
     private static Block stoolReg(String name) {
         return commonReg(name, ChairBlock::new, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_BLACK)
-                .sound(SoundType.METAL)
+                .sound(BlockSoundSets.METAL)
                 .strength(1.0F)
                 .noOcclusion());
     }
@@ -155,7 +155,7 @@ public final class ModBlocks {
     // ========== 冰柜（BE 逻辑见 block/entity/FreezerBlockEntity） ==========
     public static final Block FREEZER = commonReg("freezer", FreezerBlock::new, BlockBehaviour.Properties.of()
             .mapColor(MapColor.METAL)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .strength(5.0F, 1200.0F)
             .noOcclusion());
 
@@ -163,13 +163,13 @@ public final class ModBlocks {
     public static final Block WALL_RECORD = commonReg("wall_record", WallRecordBlock::new, BlockBehaviour.Properties.of()
             .noCollision()
             .strength(0.1F)
-            .sound(SoundType.STONE)
+            .sound(BlockSoundSets.STONE)
             .pushReaction(PushReaction.POPPED));
 
     // ========== 25 酒柜/酒窖柜（noOcclusion 必须：贴面取光不能走整块遮挡，否则联排内侧发黑——1.20.1 同款） ==========
     // sound 按木种对齐原版木板/竹板（放置/打碎/踩踏/击打音效都来自 SoundType）：
     // 实测 26.3 原版 jungle/acacia/mangrove/pale_oak/poplar 台阶 = WOOD，bamboo = BAMBOO_WOOD，crimson/warped = NETHER_WOOD。
-    private static Block barCabinetReg(String name, SoundType sound, BarCabinetBlock.WoodType woodType) {
+    private static Block barCabinetReg(String name, ResourceKey<BlockSoundSet> sound, BarCabinetBlock.WoodType woodType) {
         return commonReg(name, p -> new BarCabinetBlock(p, woodType), BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD)
                 .strength(2.0F, 3.0F)
@@ -179,7 +179,7 @@ public final class ModBlocks {
     }
 
     // 官方 1.2.0：玻璃酒柜（wood_side 侧板状态，与同木种实木柜拼接）
-    private static Block glassCabinetReg(String name, SoundType sound, BarCabinetBlock.WoodType woodType) {
+    private static Block glassCabinetReg(String name, ResourceKey<BlockSoundSet> sound, BarCabinetBlock.WoodType woodType) {
         return commonReg(name, p -> new GlassBarCabinetBlock(p, woodType), BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD)
                 .strength(2.0F, 3.0F)
@@ -188,7 +188,7 @@ public final class ModBlocks {
                 .ignitedByLava());
     }
 
-    private static Block cellarCabinetReg(String name, SoundType sound) {
+    private static Block cellarCabinetReg(String name, ResourceKey<BlockSoundSet> sound) {
         return commonReg(name, BarCellarCabinetBlock::new, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD)
                 .strength(2.0F, 3.0F)
@@ -197,45 +197,45 @@ public final class ModBlocks {
                 .ignitedByLava());
     }
 
-    public static final Block OAK_BAR_CABINET = barCabinetReg("oak_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.OAK);
-    public static final Block OAK_GLASS_BAR_CABINET = glassCabinetReg("oak_glass_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.OAK);
-    public static final Block BIRCH_GLASS_BAR_CABINET = glassCabinetReg("birch_glass_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.BIRCH);
-    public static final Block SPRUCE_GLASS_BAR_CABINET = glassCabinetReg("spruce_glass_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.SPRUCE);
-    public static final Block DARK_OAK_GLASS_BAR_CABINET = glassCabinetReg("dark_oak_glass_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.DARK_OAK);
-    public static final Block CHERRY_GLASS_BAR_CABINET = glassCabinetReg("cherry_glass_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.CHERRY);
-    public static final Block JUNGLE_GLASS_BAR_CABINET = glassCabinetReg("jungle_glass_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.JUNGLE);
-    public static final Block ACACIA_GLASS_BAR_CABINET = glassCabinetReg("acacia_glass_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.ACACIA);
-    public static final Block MANGROVE_GLASS_BAR_CABINET = glassCabinetReg("mangrove_glass_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.MANGROVE);
-    public static final Block BAMBOO_GLASS_BAR_CABINET = glassCabinetReg("bamboo_glass_bar_cabinet", SoundType.BAMBOO_WOOD, BarCabinetBlock.WoodType.BAMBOO);
-    public static final Block CRIMSON_GLASS_BAR_CABINET = glassCabinetReg("crimson_glass_bar_cabinet", SoundType.NETHER_WOOD, BarCabinetBlock.WoodType.CRIMSON);
-    public static final Block WARPED_GLASS_BAR_CABINET = glassCabinetReg("warped_glass_bar_cabinet", SoundType.NETHER_WOOD, BarCabinetBlock.WoodType.WARPED);
-    public static final Block BIRCH_BAR_CABINET = barCabinetReg("birch_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.BIRCH);
-    public static final Block SPRUCE_BAR_CABINET = barCabinetReg("spruce_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.SPRUCE);
-    public static final Block DARK_OAK_BAR_CABINET = barCabinetReg("dark_oak_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.DARK_OAK);
-    public static final Block CHERRY_BAR_CABINET = barCabinetReg("cherry_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.CHERRY);
-    public static final Block OAK_CELLAR_CABINET = cellarCabinetReg("oak_cellar_cabinet", SoundType.WOOD);
-    public static final Block BIRCH_CELLAR_CABINET = cellarCabinetReg("birch_cellar_cabinet", SoundType.WOOD);
-    public static final Block SPRUCE_CELLAR_CABINET = cellarCabinetReg("spruce_cellar_cabinet", SoundType.WOOD);
-    public static final Block DARK_OAK_CELLAR_CABINET = cellarCabinetReg("dark_oak_cellar_cabinet", SoundType.WOOD);
-    public static final Block CHERRY_CELLAR_CABINET = cellarCabinetReg("cherry_cellar_cabinet", SoundType.WOOD);
-    public static final Block JUNGLE_BAR_CABINET = barCabinetReg("jungle_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.JUNGLE);
-    public static final Block ACACIA_BAR_CABINET = barCabinetReg("acacia_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.ACACIA);
-    public static final Block MANGROVE_BAR_CABINET = barCabinetReg("mangrove_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.MANGROVE);
-    public static final Block PALE_OAK_BAR_CABINET = barCabinetReg("pale_oak_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.PALE_OAK);
-    public static final Block POPLAR_BAR_CABINET = barCabinetReg("poplar_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.POPLAR);
-    public static final Block PALE_OAK_GLASS_BAR_CABINET = glassCabinetReg("pale_oak_glass_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.PALE_OAK);
-    public static final Block POPLAR_GLASS_BAR_CABINET = glassCabinetReg("poplar_glass_bar_cabinet", SoundType.WOOD, BarCabinetBlock.WoodType.POPLAR);
-    public static final Block BAMBOO_BAR_CABINET = barCabinetReg("bamboo_bar_cabinet", SoundType.BAMBOO_WOOD, BarCabinetBlock.WoodType.BAMBOO);
-    public static final Block CRIMSON_BAR_CABINET = barCabinetReg("crimson_bar_cabinet", SoundType.NETHER_WOOD, BarCabinetBlock.WoodType.CRIMSON);
-    public static final Block WARPED_BAR_CABINET = barCabinetReg("warped_bar_cabinet", SoundType.NETHER_WOOD, BarCabinetBlock.WoodType.WARPED);
-    public static final Block JUNGLE_CELLAR_CABINET = cellarCabinetReg("jungle_cellar_cabinet", SoundType.WOOD);
-    public static final Block ACACIA_CELLAR_CABINET = cellarCabinetReg("acacia_cellar_cabinet", SoundType.WOOD);
-    public static final Block MANGROVE_CELLAR_CABINET = cellarCabinetReg("mangrove_cellar_cabinet", SoundType.WOOD);
-    public static final Block PALE_OAK_CELLAR_CABINET = cellarCabinetReg("pale_oak_cellar_cabinet", SoundType.WOOD);
-    public static final Block POPLAR_CELLAR_CABINET = cellarCabinetReg("poplar_cellar_cabinet", SoundType.WOOD);
-    public static final Block BAMBOO_CELLAR_CABINET = cellarCabinetReg("bamboo_cellar_cabinet", SoundType.BAMBOO_WOOD);
-    public static final Block CRIMSON_CELLAR_CABINET = cellarCabinetReg("crimson_cellar_cabinet", SoundType.NETHER_WOOD);
-    public static final Block WARPED_CELLAR_CABINET = cellarCabinetReg("warped_cellar_cabinet", SoundType.NETHER_WOOD);
+    public static final Block OAK_BAR_CABINET = barCabinetReg("oak_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.OAK);
+    public static final Block OAK_GLASS_BAR_CABINET = glassCabinetReg("oak_glass_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.OAK);
+    public static final Block BIRCH_GLASS_BAR_CABINET = glassCabinetReg("birch_glass_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.BIRCH);
+    public static final Block SPRUCE_GLASS_BAR_CABINET = glassCabinetReg("spruce_glass_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.SPRUCE);
+    public static final Block DARK_OAK_GLASS_BAR_CABINET = glassCabinetReg("dark_oak_glass_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.DARK_OAK);
+    public static final Block CHERRY_GLASS_BAR_CABINET = glassCabinetReg("cherry_glass_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.CHERRY);
+    public static final Block JUNGLE_GLASS_BAR_CABINET = glassCabinetReg("jungle_glass_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.JUNGLE);
+    public static final Block ACACIA_GLASS_BAR_CABINET = glassCabinetReg("acacia_glass_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.ACACIA);
+    public static final Block MANGROVE_GLASS_BAR_CABINET = glassCabinetReg("mangrove_glass_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.MANGROVE);
+    public static final Block BAMBOO_GLASS_BAR_CABINET = glassCabinetReg("bamboo_glass_bar_cabinet", BlockSoundSets.BAMBOO_WOOD, BarCabinetBlock.WoodType.BAMBOO);
+    public static final Block CRIMSON_GLASS_BAR_CABINET = glassCabinetReg("crimson_glass_bar_cabinet", BlockSoundSets.NETHER_WOOD, BarCabinetBlock.WoodType.CRIMSON);
+    public static final Block WARPED_GLASS_BAR_CABINET = glassCabinetReg("warped_glass_bar_cabinet", BlockSoundSets.NETHER_WOOD, BarCabinetBlock.WoodType.WARPED);
+    public static final Block BIRCH_BAR_CABINET = barCabinetReg("birch_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.BIRCH);
+    public static final Block SPRUCE_BAR_CABINET = barCabinetReg("spruce_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.SPRUCE);
+    public static final Block DARK_OAK_BAR_CABINET = barCabinetReg("dark_oak_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.DARK_OAK);
+    public static final Block CHERRY_BAR_CABINET = barCabinetReg("cherry_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.CHERRY);
+    public static final Block OAK_CELLAR_CABINET = cellarCabinetReg("oak_cellar_cabinet", BlockSoundSets.WOOD);
+    public static final Block BIRCH_CELLAR_CABINET = cellarCabinetReg("birch_cellar_cabinet", BlockSoundSets.WOOD);
+    public static final Block SPRUCE_CELLAR_CABINET = cellarCabinetReg("spruce_cellar_cabinet", BlockSoundSets.WOOD);
+    public static final Block DARK_OAK_CELLAR_CABINET = cellarCabinetReg("dark_oak_cellar_cabinet", BlockSoundSets.WOOD);
+    public static final Block CHERRY_CELLAR_CABINET = cellarCabinetReg("cherry_cellar_cabinet", BlockSoundSets.WOOD);
+    public static final Block JUNGLE_BAR_CABINET = barCabinetReg("jungle_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.JUNGLE);
+    public static final Block ACACIA_BAR_CABINET = barCabinetReg("acacia_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.ACACIA);
+    public static final Block MANGROVE_BAR_CABINET = barCabinetReg("mangrove_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.MANGROVE);
+    public static final Block PALE_OAK_BAR_CABINET = barCabinetReg("pale_oak_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.PALE_OAK);
+    public static final Block POPLAR_BAR_CABINET = barCabinetReg("poplar_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.POPLAR);
+    public static final Block PALE_OAK_GLASS_BAR_CABINET = glassCabinetReg("pale_oak_glass_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.PALE_OAK);
+    public static final Block POPLAR_GLASS_BAR_CABINET = glassCabinetReg("poplar_glass_bar_cabinet", BlockSoundSets.WOOD, BarCabinetBlock.WoodType.POPLAR);
+    public static final Block BAMBOO_BAR_CABINET = barCabinetReg("bamboo_bar_cabinet", BlockSoundSets.BAMBOO_WOOD, BarCabinetBlock.WoodType.BAMBOO);
+    public static final Block CRIMSON_BAR_CABINET = barCabinetReg("crimson_bar_cabinet", BlockSoundSets.NETHER_WOOD, BarCabinetBlock.WoodType.CRIMSON);
+    public static final Block WARPED_BAR_CABINET = barCabinetReg("warped_bar_cabinet", BlockSoundSets.NETHER_WOOD, BarCabinetBlock.WoodType.WARPED);
+    public static final Block JUNGLE_CELLAR_CABINET = cellarCabinetReg("jungle_cellar_cabinet", BlockSoundSets.WOOD);
+    public static final Block ACACIA_CELLAR_CABINET = cellarCabinetReg("acacia_cellar_cabinet", BlockSoundSets.WOOD);
+    public static final Block MANGROVE_CELLAR_CABINET = cellarCabinetReg("mangrove_cellar_cabinet", BlockSoundSets.WOOD);
+    public static final Block PALE_OAK_CELLAR_CABINET = cellarCabinetReg("pale_oak_cellar_cabinet", BlockSoundSets.WOOD);
+    public static final Block POPLAR_CELLAR_CABINET = cellarCabinetReg("poplar_cellar_cabinet", BlockSoundSets.WOOD);
+    public static final Block BAMBOO_CELLAR_CABINET = cellarCabinetReg("bamboo_cellar_cabinet", BlockSoundSets.BAMBOO_WOOD);
+    public static final Block CRIMSON_CELLAR_CABINET = cellarCabinetReg("crimson_cellar_cabinet", BlockSoundSets.NETHER_WOOD);
+    public static final Block WARPED_CELLAR_CABINET = cellarCabinetReg("warped_cellar_cabinet", BlockSoundSets.NETHER_WOOD);
 
     // ========== 牛奶流体方块（ModFluids.register() 须先于本类静态加载） ==========
     public static final Block MILK_LIQUID_BLOCK = commonReg("milk_liquid",
@@ -255,7 +255,7 @@ public final class ModBlocks {
                         BlockBehaviour.Properties.of()
                                 .mapColor(MapColor.WOOD)
                                 .strength(1.0F)
-                                .sound(SoundType.WOOD)
+                                .sound(BlockSoundSets.WOOD)
                                 .noOcclusion()
                                 .pushReaction(PushReaction.POPPED)
                                 .setId(key)));

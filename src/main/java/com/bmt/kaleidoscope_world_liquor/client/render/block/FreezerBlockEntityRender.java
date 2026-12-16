@@ -75,8 +75,7 @@ public class FreezerBlockEntityRender implements BlockEntityRenderer<FreezerBloc
                 state.fluidSprite = model.stillMaterial().sprite();
                 Level level = blockEntity.getLevel();
                 int color;
-                if (fluid == net.minecraft.world.level.material.Fluids.WATER
-                        || fluid == net.minecraft.world.level.material.Fluids.FLOWING_WATER) {
+                if (fluid == net.minecraft.world.level.material.Fluids.WATER) {
                     color = -12618012;
                 } else if (level instanceof net.minecraft.client.multiplayer.ClientLevel clientLevel) {
                     var handler = net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering.getHandler(fluid);

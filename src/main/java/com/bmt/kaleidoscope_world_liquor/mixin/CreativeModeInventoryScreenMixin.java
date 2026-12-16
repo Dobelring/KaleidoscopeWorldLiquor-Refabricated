@@ -34,7 +34,7 @@ public abstract class CreativeModeInventoryScreenMixin extends AbstractContainer
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void kwl$syncFilterButtons(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void kwl$syncFilterButtons(GuiGraphicsExtractor extractor, CallbackInfo ci) {
         CreativeTabFilter.sync((CreativeModeInventoryScreen) (Object) this);
     }
 }

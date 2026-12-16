@@ -139,8 +139,8 @@ public class BarCabinetBlock extends BaseEntityBlock {
         if (level.getBlockEntity(pos) instanceof BarCabinetBlockEntity barCabinet
                 && this.onClick(barCabinet, player, stack, isLeftSide)) {
             float pitch = stack.isEmpty() ? 0.8F + level.getRandom().nextFloat() * 0.2F : 0.2F + level.getRandom().nextFloat() * 0.2F;
-            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.GLASS_PLACE,
-                    net.minecraft.sounds.SoundSource.BLOCKS, 0.8F + level.getRandom().nextFloat() * 0.2F, pitch);
+            net.minecraft.sounds.SoundEvents.GLASS.placeSound().ifPresent(sound ->
+                    level.playSound(null, pos, sound, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F + level.getRandom().nextFloat() * 0.2F, pitch));
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;

@@ -1,4 +1,8 @@
 {
+  "duck_toy": {
+    "subtitle": "subtitle.kaleidoscope_world_liquor.duck_toy",
+    "sounds": ["kaleidoscope_world_liquor:block/duck_toy"]
+  },
   "ice_tea_eat": {
     "subtitle": "subtitles.kaleidoscope_world_liquor.ice_tea_eat",
     "sounds": [

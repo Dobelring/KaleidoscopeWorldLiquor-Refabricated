@@ -1,9 +1,9 @@
 package com.bmt.kaleidoscope_world_liquor.client;
 
 import com.bmt.kaleidoscope_world_liquor.KaleidoscopeWorldLiquor;
+import com.bmt.kaleidoscope_world_liquor.init.ModFluids;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
-import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
@@ -36,11 +36,7 @@ public final class KaleidoscopeWorldLiquorClient implements ClientModInitializer
         Material still = new Material(Identifier.fromNamespaceAndPath(KaleidoscopeWorldLiquor.MOD_ID, "block/milk_still"));
         Material flowing = new Material(Identifier.fromNamespaceAndPath(KaleidoscopeWorldLiquor.MOD_ID, "block/milk_flowing"));
         // overlay/tint 均 null（tavern 自家流体同款）：牛奶不透明，无需水面覆盖与群系染色
-        FluidModel.Unbaked model = new FluidModel.Unbaked(still, flowing, null,
-                (BlockTintSource) null);
-        FluidRenderingRegistry.register(
-                com.bmt.kaleidoscope_world_liquor.init.ModFluids.MILK_STILL,
-                com.bmt.kaleidoscope_world_liquor.init.ModFluids.MILK_FLOWING,
-                model);
+        FluidModel.Unbaked model = new FluidModel.Unbaked(still, flowing, null, null);
+        FluidRenderingRegistry.register(ModFluids.MILK_STILL, model, FluidRenderingRegistry.get(ModFluids.MILK_STILL));
     }
 }

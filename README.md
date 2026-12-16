@@ -10,7 +10,7 @@
 
 ## Overview
 ![Minecraft](https://img.shields.io/badge/Minecraft-Java%20Edition-brightgreen)
-![Fabric](https://img.shields.io/badge/1.20.1%20%7C%201.21.1%20%7C%201.21.11%20%7C%2026.1.2%20%7C%2026.2%20%7C%2026.3-orange)
+![Fabric](https://img.shields.io/badge/1.20.1%20%7C%201.21.1%20%7C%201.21.11%20%7C%2026.1.2%20%7C%2026.2%20%7C%2026.3%20%7C%2026.4.1-orange)
 ![License](https://img.shields.io/badge/License-MIT_+_CC_BY--NC--ND_4.0-lightgrey)
 
 ## Content
@@ -23,22 +23,27 @@
 - **Paintings**: 8 community author paintings.
 
 ## Compat
-- **JEI**: view freezer recipes (shaker / barrel / pressing tub recipes are provided by Kaleidoscope Tavern itself).
+- **RRV** 9.0.4+26.4-fabric supports freezer recipes on 26.4.1-rc-3.
+- **JEI** integration is compile-only. MezzConfig 0.7.3 and 0.7.4 require Minecraft 26.4 and prevent startup on 26.4.1-rc-3.
 - **Jade**: shows the freezer's remaining time.
 - **SMC (星喵工艺)**: Iced Tea (劲凉冰红茶) brew block + item.
 - **Kaleidoscope Twilight (孤独摇滚联动)**: Pochi Pudding (波奇布丁), Kita Stuffed Crisp (喜多夹心脆), Liangshan Ice Cone (凉山冰锥), Magic Crispy Corner (妙脆角) — obtainable via the freezer, plus 6 contributor dolls.
 - **Kaleidoscope Doll (森罗物语：玩偶)**: 6 contributor dolls (doll_0 ~ doll_5) with author tooltips, craftable from pink wool in a stonecutter; feed them Pochi Pudding for a surprise.
 
 ## Build
-Targets **Minecraft 26.3 (Fabric)** — branch `26.3-fabric`. Requires **JDK 25**.
+The `26.4.1-fabric` branch targets Minecraft 26.4.1. It currently builds against **26.4.1-rc-3** with JDK 26 and emits Java 25 bytecode.
 
-Dependency jars (Kaleidoscope Tavern, Kaleidoscope Doll) are committed under `libs/` and referenced directly by `build.gradle`.
+Build the matching Tavern revision first. Run these commands from the World Liquor checkout in Bash. If the sibling checkout already exists at this revision, skip the two Git commands.
 
+```bash
+tavern=../KaleidoscopeTavern-Refabricated-26.4.1-fabric
+git clone --branch 26.4.1-fabric https://github.com/NightEpiphany/KaleidoscopeTavern-Refabricated.git "$tavern"
+git -C "$tavern" checkout 05739de8da561fde2b86089ae1004a1c1b472a1c
+bash "$tavern/gradlew" -p "$tavern" jar
+bash gradlew build
 ```
-./gradlew build
-```
 
-The artifact is produced in `build/libs/`.
+For a different Tavern checkout, pass `-PtavernDir=/path/to/checkout` to the World Liquor build. Gradle looks for the matching JAR in Tavern's `build/libs/` and falls back to Modrinth if it is absent. Install both mods from their respective `build/libs/` directories along with Fabric API and Forge Config API Port.
 
 ## License
 This project is a **Fabric port** of the original Kaleidoscope World Liquor (森罗酒馆：世界名酒). Code is licensed under **MIT**, assets under **CC BY-NC-ND 4.0** — see [LICENSE-CODE](LICENSE-CODE) and [LICENSE-ASSETS](LICENSE-ASSETS).

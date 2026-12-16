@@ -76,7 +76,8 @@ public class BarCellarCabinetMovingInteraction extends BlockEntityDelegatingMovi
         }
         items.setStackInSlot(slot, held.split(1));
         saveBlockEntity(contraptionEntity, localPos, info, cellarCabinet);
-        ContraptionInteractionSupport.playSound(contraptionEntity, localPos, SoundEvents.STONE_PLACE);
+        SoundEvents.STONE.placeSound().ifPresent(sound ->
+                ContraptionInteractionSupport.playSound(contraptionEntity, localPos, sound.value()));
         return true;
     }
 }

@@ -78,23 +78,23 @@ public class FreezerCategory implements IRecipeCategory<RecipeHolder<FreezerReci
             // 1.20.1 原版优先显示满桶物品图标（getBucket()），无桶才画流体
             ItemStack bucket = FreezerDisplayItems.findBucketFor(fluid.value());
             if (!bucket.isEmpty()) {
-                builder.addSlot(RecipeIngredientRole.INPUT, 10, 9).addItemStack(bucket);
+                builder.addSlot(RecipeIngredientRole.INPUT, 10, 9).add(bucket);
             } else {
-                builder.addSlot(RecipeIngredientRole.INPUT, 10, 9).addFluidStack(fluid.value(), r.fluidAmount());
+                builder.addSlot(RecipeIngredientRole.INPUT, 10, 9).add(fluid.value(), r.fluidAmount());
             }
         }
         int offsetX = 0;
         for (var ingredient : r.ingredients()) {
             if (!ingredient.isEmpty()) {
-                builder.addSlot(RecipeIngredientRole.INPUT, 30 + offsetX, 9).addIngredients(ingredient);
+                builder.addSlot(RecipeIngredientRole.INPUT, 30 + offsetX, 9).add(ingredient);
                 offsetX += 18;
             }
         }
         r.carrier().ifPresent(bowl ->
-                builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 115, 100).addIngredients(bowl));
+                builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 115, 100).add(bowl));
         ItemStack output = r.result().create();
         int seconds = r.craftTime() / 20;
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 152, 86).addItemStack(output)
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 152, 86).add(output)
                 .addRichTooltipCallback((recipeSlotView, tooltip) ->
                         tooltip.add(Component.translatable("jei.kaleidoscope_world_liquor.freezer.freeze_time", seconds)));
     }

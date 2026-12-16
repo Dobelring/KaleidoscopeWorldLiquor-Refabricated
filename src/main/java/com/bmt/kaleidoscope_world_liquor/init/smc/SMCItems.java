@@ -25,7 +25,7 @@ public final class SMCItems {
     public static final Block SMC_ICE_TEA_BLOCK = Registry.register(BuiltInRegistries.BLOCK,
             blockId("ice_tea"),
             DrinkBlock.create()
-                    .setId("ice_tea")
+                    .setId(blockId("ice_tea"))
                     .maxCount(4)
                     .shapes(ModBlocks.canShapes(14.0))
                     .build());
@@ -40,7 +40,7 @@ public final class SMCItems {
     public static final Block SMC_FRIENDS_DRINK_BLOCK = Registry.register(BuiltInRegistries.BLOCK,
             blockId("friends_drink"),
             DrinkBlock.create()
-                    .setId("friends_drink")
+                    .setId(blockId("friends_drink"))
                     .maxCount(4)
                     .shapes(new net.minecraft.world.phys.shapes.VoxelShape[]{
                             net.minecraft.world.level.block.Block.box(6.0, 0.0, 6.0, 10.0, 16.0, 10.0),

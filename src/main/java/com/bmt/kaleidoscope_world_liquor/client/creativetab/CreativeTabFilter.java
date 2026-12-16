@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
@@ -81,7 +81,7 @@ public final class CreativeTabFilter {
         boolean isOurTab = tab != null && tab == BuiltInRegistries.CREATIVE_MODE_TAB
                 .getValue(ModCreativeModeTabs.KALEIDOSCOPE_WORLD_LIQUOR_TAB.identifier());
         for (FilterButton button : BUTTONS) {
-            button.visible = isOurTab;
+            button.setVisible(isOurTab);
         }
         if (isOurTab) {
             refreshItems(screen);
@@ -134,14 +134,14 @@ public final class CreativeTabFilter {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor extractor) {
             boolean active = selectedCategory == this.category;
             if (!active) {
                 // 页签挂在面板左缘（x = guiLeft-28）：非激活页签裁到面板边界内
                 // （原版 getGuiLeft 为 protected，用按钮自身坐标反推等价边界）
                 extractor.enableScissor(0, 0, this.getX() + 28, extractor.guiHeight());
             }
-            extractor.blitSprite(RenderPipelines.GUI_TEXTURED,
+            extractor.blitSprite(GuiPipeline.TEXTURED,
                     active ? TAB_TOP_SELECTED : TAB_TOP_UNSELECTED,
                     this.getX(), this.getY(), BUTTON_WIDTH, BUTTON_HEIGHT);
             extractor.item(this.category.icon.get(), this.getX() + 8, this.getY() + 5);

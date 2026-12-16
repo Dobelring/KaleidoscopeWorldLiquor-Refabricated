@@ -12,10 +12,7 @@ public final class ModSounds {
     public static final SoundEvent ICE_TEA_EAT = register("ice_tea_eat");
     public static final SoundEvent COOL_ICE_TEA_DRINK = register("cool_ice_tea_drink");
     public static final SoundEvent SOUR_PLUM_DRINK = register("sour_plum_drink");
-    public static final SoundEvent CUSTOM_MUSIC_1 = register("custom_music_1");
-    public static final SoundEvent CUSTOM_MUSIC_2 = register("custom_music_2");
     public static final SoundEvent POCHI_PUDDING_FEED = register("pochi_pudding_feed");
-    /** 唱片双曲音效事件（1.21.1 终态方案）：放入唱片机瞬间由 MusicDiscEvents 选定长/短曲 */
     // 官方 1.2.0：自定义唱片移除，新增 friends_drink 唱片曲
     public static final SoundEvent MUSIC_DISC_FRIENDS_DRINK = register("music_disc_friends_drink");
 

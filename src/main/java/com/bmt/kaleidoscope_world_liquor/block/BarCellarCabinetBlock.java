@@ -188,7 +188,8 @@ public class BarCellarCabinetBlock extends AbstractStorageBlock {
         if (items.getStackInSlot(clickedSlot).isEmpty()) {
             items.setStackInSlot(clickedSlot, handItem.split(1));
             storage.refresh();
-            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.STONE_PLACE, net.minecraft.sounds.SoundSource.BLOCKS);
+            net.minecraft.sounds.SoundEvents.STONE.placeSound().ifPresent(sound ->
+                    level.playSound(null, pos, sound, net.minecraft.sounds.SoundSource.BLOCKS));
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;

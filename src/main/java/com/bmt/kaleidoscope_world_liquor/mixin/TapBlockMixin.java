@@ -126,7 +126,7 @@ public abstract class TapBlockMixin {
         if (be.tank.getFluidAmountMb() >= CustomFluidTank.MB_PER_BUCKET) {
             return false;
         }
-        return be.tank.isResourceBlank() || be.tank.getFluidVariant().getFluid().isSame(kwl$injectFluid(sourceState));
+        return be.tank.isResourceBlank() || be.tank.getFluidVariant().getFluid() == kwl$injectFluid(sourceState);
     }
 
     private static boolean kwl$isWaterSource(BlockState sourceState) {

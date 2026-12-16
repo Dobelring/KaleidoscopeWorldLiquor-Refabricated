@@ -1,4 +1,11 @@
 {
+  "tag.item.kaleidoscope_world_liquor.bar_cabinet_irregular": "バーキャビネットの特殊形状アイテム",
+  "tag.item.kaleidoscope_world_liquor.bar_cabinet_placeable": "バーキャビネットに収納できるアイテム",
+  "tag.item.kaleidoscope_world_liquor.bar_cellar_cabinet_placeable": "ワインセラーに収納できるアイテム",
+  "tag.item.kaleidoscope_world_liquor.brew_accelerator": "醸造促進用の本",
+  "tag.item.kaleidoscope_world_liquor.empty_enchantable": "エンチャントの本",
+  "tag.item.kaleidoscope_world_liquor.freezer_blacklist": "冷凍庫に入れられないアイテム",
+  "subtitle.kaleidoscope_world_liquor.duck_toy": "人形が鳴く",
   "itemGroup.kaleidoscope_world_liquor_tab": "カレイドスコープ：世界の名酒",
   "gui.kaleidoscope_world_liquor.filter.liquor": "酒類",
   "gui.kaleidoscope_world_liquor.filter.furniture": "装飾",

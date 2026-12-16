@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
@@ -91,6 +91,6 @@ public abstract class ShakerOverlayMixin {
     }
 
     private static void kwl$renderIcon(GuiGraphicsExtractor guiGraphics, int x, int y, int color) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, KWL_ICON, x, y, 16, 16, color);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, KWL_ICON, x, y, 16, 16, color);
     }
 }

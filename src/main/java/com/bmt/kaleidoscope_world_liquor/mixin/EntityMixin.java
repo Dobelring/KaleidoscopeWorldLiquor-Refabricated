@@ -2,7 +2,6 @@ package com.bmt.kaleidoscope_world_liquor.mixin;
 
 import com.bmt.kaleidoscope_world_liquor.api.IGlowingEntity;
 import com.bmt.kaleidoscope_world_liquor.init.ModEffects;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -63,10 +62,10 @@ public abstract class EntityMixin implements IGlowingEntity {
             float f1 = (float) (-yaw * 0.15F);
             this.setXRot(this.getXRot() + f);
             this.setYRot(this.getYRot() + f1);
-            this.setXRot(Mth.clamp(this.getXRot(), -90.0F, 90.0F));
+            this.setXRot(Math.clamp(this.getXRot(), -90.0F, 90.0F));
             this.xRotO += f;
             this.yRotO += f1;
-            this.xRotO = Mth.clamp(this.xRotO, -90.0F, 90.0F);
+            this.xRotO = Math.clamp(this.xRotO, -90.0F, 90.0F);
             ci.cancel();
         }
     }

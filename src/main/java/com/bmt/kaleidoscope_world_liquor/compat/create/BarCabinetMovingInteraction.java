@@ -105,7 +105,8 @@ public class BarCabinetMovingInteraction extends BlockEntityDelegatingMovingInte
             }
             cabinet.setSingle(false);
             saveBlockEntity(contraptionEntity, localPos, info, cabinet);
-            ContraptionInteractionSupport.playSound(contraptionEntity, localPos, SoundEvents.GLASS_PLACE);
+            SoundEvents.GLASS.placeSound().ifPresent(sound ->
+                    ContraptionInteractionSupport.playSound(contraptionEntity, localPos, sound.value()));
             return true;
         }
 
@@ -117,7 +118,8 @@ public class BarCabinetMovingInteraction extends BlockEntityDelegatingMovingInte
         }
         cabinet.setSingle(irregular);
         saveBlockEntity(contraptionEntity, localPos, info, cabinet);
-        ContraptionInteractionSupport.playSound(contraptionEntity, localPos, SoundEvents.GLASS_PLACE);
+        SoundEvents.GLASS.placeSound().ifPresent(sound ->
+                ContraptionInteractionSupport.playSound(contraptionEntity, localPos, sound.value()));
         return true;
     }
 }

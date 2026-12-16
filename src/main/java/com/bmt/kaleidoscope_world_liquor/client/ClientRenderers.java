@@ -6,12 +6,15 @@ import com.bmt.kaleidoscope_world_liquor.client.render.block.FreezerBlockEntityR
 import com.bmt.kaleidoscope_world_liquor.event.MusicDiscEvents;
 import com.bmt.kaleidoscope_world_liquor.init.ModBlockEntities;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.monster.Monster;
 
 /**
  * 客户端渲染接线：BER 注册、唱片 tooltip、敌对发光 tick。
@@ -21,11 +24,17 @@ public final class ClientRenderers {
     private ClientRenderers() {
     }
 
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void registerRenderer(
+            BlockEntityType<T> type, BlockEntityRendererProvider<T, S> provider) {
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+                BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
+    }
+
     public static void register() {
         // BER
-        BlockEntityRenderers.register(ModBlockEntities.FREEZER_BE, FreezerBlockEntityRender::new);
-        BlockEntityRenderers.register(ModBlockEntities.BAR_CABINET_BE, BarCabinetBlockEntityRender::new);
-        BlockEntityRenderers.register(ModBlockEntities.BAR_CELLAR_CABINET_BE, BarCellarCabinetBlockEntityRender::new);
+        registerRenderer(ModBlockEntities.FREEZER_BE, FreezerBlockEntityRender::new);
+        registerRenderer(ModBlockEntities.BAR_CABINET_BE, BarCabinetBlockEntityRender::new);
+        registerRenderer(ModBlockEntities.BAR_CELLAR_CABINET_BE, BarCellarCabinetBlockEntityRender::new);
 
         // 唱片 tooltip（"可放置"，暗灰斜体）
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {

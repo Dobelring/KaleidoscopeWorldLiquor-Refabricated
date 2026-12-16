@@ -33,8 +33,19 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
 
+      - name: checkout Tavern
+        uses: actions/checkout@v7
+        with:
+          repository: NightEpiphany/KaleidoscopeTavern-Refabricated
+          ref: 05739de8da561fde2b86089ae1004a1c1b472a1c
+          path: tavern
+          persist-credentials: false
+
+      - name: build Tavern
+        run: bash tavern/gradlew -p tavern jar --stacktrace
+
       - name: build
-        run: ./gradlew build --stacktrace
+        run: ./gradlew build -PtavernDir=tavern --stacktrace
 
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
