@@ -34,7 +34,7 @@ import java.util.function.Supplier;
  */
 @Environment(EnvType.CLIENT)
 public final class CreativeTabFilter {
-    // 官方 1.1.11：弃用自绘 filter_tab_* 贴图（贴图已删），改用原版创造栏页签精灵（32×26）
+    // 官方 1.1.11：弃用自绘 filter_tab_* 贴图（贴图已删），改用原版创造栏页签精灵（26×32）
     private static final Identifier TAB_TOP_SELECTED =
             Identifier.withDefaultNamespace("container/creative_inventory/tab_top_selected_2");
     private static final Identifier TAB_TOP_UNSELECTED =
@@ -137,17 +137,21 @@ public final class CreativeTabFilter {
         protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
             boolean active = selectedCategory == this.category;
             if (!active) {
-                // 页签挂在面板左缘（x = guiLeft-28）：非激活页签裁到面板边界内
-                // （原版 getGuiLeft 为 protected，用按钮自身坐标反推等价边界）
-                extractor.enableScissor(0, 0, this.getX() + 28, extractor.guiHeight());
+                extractor.enableScissor(this.getX(), this.getY(), this.getX() + 28, this.getY() + this.getHeight());
             }
+
+            // 原版顶部页签逆时针旋转 90°，让选中页签的开口与面板左缘相接。
+            var pose = extractor.pose();
+            pose.pushMatrix();
+            pose.translate(this.getX(), this.getY() + this.getHeight());
+            pose.rotate((float) (-Math.PI / 2));
             extractor.blitSprite(RenderPipelines.GUI_TEXTURED,
-                    active ? TAB_TOP_SELECTED : TAB_TOP_UNSELECTED,
-                    this.getX(), this.getY(), BUTTON_WIDTH, BUTTON_HEIGHT);
-            extractor.item(this.category.icon.get(), this.getX() + 8, this.getY() + 5);
+                    active ? TAB_TOP_SELECTED : TAB_TOP_UNSELECTED, 0, 0, BUTTON_HEIGHT, BUTTON_WIDTH);
+            pose.popMatrix();
             if (!active) {
                 extractor.disableScissor();
             }
+            extractor.item(this.category.icon.get(), this.getX() + 8, this.getY() + 5);
         }
     }
 }
