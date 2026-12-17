@@ -11,6 +11,8 @@
     "LivingEntityDropsMixin",
     "ServerLevelDropsMixin",
     "BarrelBlockEntityMixin",
+    "IngredientAccessor",
+    "BarrelRecipeSerializerMixin",
     "DoubleDamageMixin",
     "LivingEntityMixin",
     "EntityMixin",
