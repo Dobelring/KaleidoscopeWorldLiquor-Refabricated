@@ -29,6 +29,7 @@ public class KaleidoscopeWorldLiquor implements ModInitializer {
    public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
    @Override
    public void onInitialize() {
+      LuckSettings.register();
       NeoForgeConfigRegistry.INSTANCE.register(MODID, Type.COMMON, ModConfigs.SPEC);
       ModBlocks.registerBlocks();
       ModItems.registerItems();

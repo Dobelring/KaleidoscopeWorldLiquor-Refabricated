@@ -74,7 +74,6 @@ public class EventHandlers {
       BuiltInRegistries.BLOCK.key(), ResourceLocation.fromNamespaceAndPath("c", "ores")
    );
    private static final Set<UUID> BEHEADING_PROCESSING = new HashSet<>();
-   private static final Set<UUID> DOUBLE_DAMAGE_PROCESSING = new HashSet<>();
 
    /**
     * 嗨棒飞行的跨模组共存状态（与黎明之星等其他飞行模组同装时互不打断）。
@@ -95,7 +94,6 @@ public class EventHandlers {
 
    public static void register() {
       BrewAcceleratorEventHandler.register();
-      DamageEvents.register();
       MusicDiscEvents.register();
       DollInteractionEvents.register();
       ServerLivingEntityEvents.ALLOW_DAMAGE.register(EventHandlers::onLivingIncomingDamage);
@@ -118,24 +116,6 @@ public class EventHandlers {
    private static boolean onLivingIncomingDamage(LivingEntity target, DamageSource source, float amount) {
       if (target.level().isClientSide || BEHEADING_PROCESSING.contains(target.getUUID())) {
          return true;
-      }
-
-      // 重斩（double_damage）：攻击者带效果时按 20%+20%/级 概率双倍伤害——
-      // Fabric ALLOW_DAMAGE 无改额语义，走 cancel+按新额二次结算（龙舌兰同范式）；
-      // applyDoubleDamage 内含暴击音/粒子，返回翻倍后的伤害额。
-      if (source.getEntity() instanceof LivingEntity attacker
-         && attacker.hasEffect(ModEffects.DOUBLE_DAMAGE_EFFECT)
-         && !DOUBLE_DAMAGE_PROCESSING.contains(target.getUUID())) {
-         DOUBLE_DAMAGE_PROCESSING.add(target.getUUID());
-         try {
-            float doubled = DoubleDamageEffect.applyDoubleDamage(attacker, source, amount);
-            if (doubled > amount) {
-               target.hurt(source, doubled);
-               return false;
-            }
-         } finally {
-            DOUBLE_DAMAGE_PROCESSING.remove(target.getUUID());
-         }
       }
 
       if (source.getDirectEntity() instanceof LivingEntity attacker) {
@@ -169,6 +149,25 @@ public class EventHandlers {
          }
       }
       return true;
+   }
+
+   public static float modifyDamage(LivingEntity target, DamageSource source, float damage) {
+      if (damage <= 0 || target.level().isClientSide) {
+         return damage;
+      }
+      damage = DamageEvents.capDamage(target, damage);
+      if (BEHEADING_PROCESSING.contains(target.getUUID())) {
+         return damage;
+      }
+      if (ModEffects.ELBOW_STRIKE != null && source.getDirectEntity() instanceof LivingEntity attacker
+         && attacker.hasEffect(ModEffects.ELBOW_STRIKE)) {
+         attacker.playSound(com.bmt.kaleidoscope_world_liquor.init.ModSounds.ICE_TEA_EAT, 0.6F, 1.0F);
+      }
+      damage = applyGroundCrit(target, source, damage);
+      if (source.getEntity() instanceof LivingEntity attacker) {
+         return DoubleDamageEffect.applyDoubleDamage(attacker, target, damage);
+      }
+      return damage;
    }
 
    public static float applyGroundCrit(LivingEntity target, DamageSource source, float damage) {

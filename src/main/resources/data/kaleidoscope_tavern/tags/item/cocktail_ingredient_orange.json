@@ -1,6 +1,10 @@
 {
   "values": [
     "kaleidoscope_world_liquor:jack_daniel",
-    "kaleidoscope_tavern:sunset_glow"
+    "kaleidoscope_tavern:sunset_glow",
+    {
+      "id": "kaleidoscope_orchards:orange_cider",
+      "required": false
+    }
   ]
 }

@@ -1,6 +1,7 @@
 package com.bmt.kaleidoscope_world_liquor.block.entity;
 
 import com.bmt.kaleidoscope_world_liquor.block.FreezerBlock;
+import com.bmt.kaleidoscope_world_liquor.crafting.FreezerRecipeSerializer;
 import com.bmt.kaleidoscope_world_liquor.crafting.FreezerRecipe;
 import com.bmt.kaleidoscope_world_liquor.fluids.FluidStack;
 import com.bmt.kaleidoscope_world_liquor.fluids.FluidTank;
@@ -193,6 +194,8 @@ public class FreezerBlockEntity extends BlockEntity {
    private int progress = 0;
    private int maxProgress = 0;
    private int outputCount = 0;
+   // 旧存档缺少快照时暂存剩余份数，配方恢复后可在下一次读档取回，开新批次时失效。
+   private int unresolvedOutputCount;
    private int maxOutputCount = 0;
    private ResourceLocation outputTexture = null;
    private boolean redstonePowered = false;
@@ -339,9 +342,10 @@ public class FreezerBlockEntity extends BlockEntity {
    }
 
    public static void tick(Level level, BlockPos pos, BlockState state, FreezerBlockEntity be) {
-      if (!level.isClientSide && be.needsRecipeRestore && be.pendingRecipeId != null) {
-         be.restoreRecipe();
+      if (!level.isClientSide && be.needsRecipeRestore) {
          be.needsRecipeRestore = false;
+         be.restoreRecipe();
+         return;
       }
 
       if (!level.isClientSide) {
@@ -359,23 +363,22 @@ public class FreezerBlockEntity extends BlockEntity {
       }
    }
 
+   private RecipeHolder<FreezerRecipe> findRecipe() {
+      FluidStack fluid = this.tank.getFluid();
+      NonNullList<ItemStack> items = this.inventoryToNonNullList();
+      return this.level.getRecipeManager().getAllRecipesFor(ModRecipes.FREEZER_TYPE).stream()
+         .filter(holder -> holder.value().matches(fluid, items, this.level))
+         .findFirst().orElse(null);
+   }
+
    private void checkForMatchingRecipe() {
+      if (this.needsRecipeRestore) {
+          return;
+      }
       if (this.level != null && !this.level.isClientSide) {
          if (!this.isWorking() && !this.hasOutput()) {
-            FluidStack currentFluid = this.tank.getFluid();
-            NonNullList<ItemStack> items = this.inventoryToNonNullList();
-            List<RecipeHolder<FreezerRecipe>> allRecipes = this.level.getRecipeManager().getAllRecipesFor(ModRecipes.FREEZER_TYPE);
-            RecipeHolder<FreezerRecipe> matchedRecipeHolder = null;
-
-            for (RecipeHolder<FreezerRecipe> holder : allRecipes) {
-               if (holder.value().matches(currentFluid, items, this.level)) {
-                  matchedRecipeHolder = holder;
-                  break;
-               }
-            }
-
             RecipeHolder<FreezerRecipe> oldCachedRecipeHolder = this.cachedRecipeHolder;
-            this.cachedRecipeHolder = matchedRecipeHolder;
+            this.cachedRecipeHolder = this.findRecipe();
             if (this.cachedRecipeHolder != null && oldCachedRecipeHolder == null && this.canAutoStart()) {
                this.startCraftingAndUpdateState();
             }
@@ -399,7 +402,8 @@ public class FreezerBlockEntity extends BlockEntity {
    }
 
    private void restoreRecipe() {
-      if (this.level != null && this.pendingRecipeId != null) {
+      // 旧存档仅有配方 ID。已有快照时保留开工时的产物和取出条件。
+      if (this.currentRecipeHolder == null && this.pendingRecipeId != null) {
          this.currentRecipeHolder = this.level
             .getRecipeManager()
             .getAllRecipesFor(ModRecipes.FREEZER_TYPE)
@@ -407,23 +411,43 @@ public class FreezerBlockEntity extends BlockEntity {
             .filter(holder -> holder.id().equals(this.pendingRecipeId))
             .findFirst()
             .orElse(null);
-         if (this.currentRecipeHolder == null) {
-            this.progress = 0;
-            this.maxProgress = 0;
-            BlockState state = this.getBlockState();
-            if (this.isWorking()) {
-               this.level.setBlock(this.worldPosition, state.setValue(FreezerBlock.WORKING, false), 3);
-            }
-         }
-
-         this.checkForMatchingRecipe();
       }
+      if (this.currentRecipeHolder != null && this.unresolvedOutputCount > 0 && !this.hasOutput() && !this.isWorking()) {
+         this.outputCount = this.unresolvedOutputCount;
+         this.maxOutputCount = this.outputCount;
+         this.outputTexture = this.currentRecipeHolder.value().getResultTexture();
+         this.unresolvedOutputCount = 0;
+         this.setChanged();
+         this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+      }
+      if (this.currentRecipeHolder == null && (this.hasOutput() || this.isWorking())) {
+         this.unresolvedOutputCount = this.outputCount;
+         this.progress = 0;
+         this.maxProgress = 0;
+         this.outputCount = 0;
+         this.maxOutputCount = 0;
+         this.outputTexture = null;
+         if (this.isWorking()) {
+            this.level.setBlock(this.worldPosition, this.getBlockState().setValue(FreezerBlock.WORKING, false), 3);
+         }
+         this.setChanged();
+         this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+      }
+      this.checkForMatchingRecipe();
    }
 
    public boolean tryStartCrafting() {
-      if (this.level != null && this.cachedRecipeHolder != null) {
+      if (this.isWorking() || this.hasOutput()) {
+         return false;
+      }
+      if (this.level == null || this.level.isClientSide) {
+         return false;
+      }
+      this.cachedRecipeHolder = this.findRecipe();
+      if (this.cachedRecipeHolder != null) {
          FreezerRecipe recipe = this.cachedRecipeHolder.value();
          ResourceLocation recipeId = this.cachedRecipeHolder.id();
+         this.unresolvedOutputCount = 0;
          this.maxProgress = recipe.getCraftTime();
          this.progress = 0;
          this.currentRecipeHolder = this.cachedRecipeHolder;
@@ -710,6 +734,9 @@ public class FreezerBlockEntity extends BlockEntity {
       tag.putInt("Progress", this.progress);
       tag.putInt("MaxProgress", this.maxProgress);
       tag.putInt("OutputCount", this.outputCount);
+      if (this.unresolvedOutputCount > 0) {
+         tag.putInt("UnresolvedOutputCount", this.unresolvedOutputCount);
+      }
       tag.putInt("MaxOutputCount", this.maxOutputCount);
       tag.putBoolean("RedstonePowered", this.redstonePowered);
       if (this.outputTexture != null) {
@@ -717,6 +744,11 @@ public class FreezerBlockEntity extends BlockEntity {
       }
 
       if (this.pendingRecipeId != null) {
+         if (this.currentRecipeHolder != null && (this.hasOutput() || this.isWorking())) {
+            var ops = registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+            FreezerRecipeSerializer.CODEC.codec().encodeStart(ops, this.currentRecipeHolder.value())
+               .result().ifPresent(batch -> tag.put("BatchRecipe", batch));
+         }
          tag.putString("RecipeId", this.pendingRecipeId.toString());
       }
    }
@@ -744,6 +776,9 @@ public class FreezerBlockEntity extends BlockEntity {
    @Override
    public void loadAdditional(@NotNull CompoundTag tag, @NotNull Provider registries) {
       super.loadAdditional(tag, registries);
+      this.needsRecipeRestore = true;
+      this.unresolvedOutputCount = tag.getInt("UnresolvedOutputCount");
+      this.cachedRecipeHolder = null;
       this.tank.readFromNBT(registries, tag.getCompound("Tank"));
       this.deserializeInventory(registries, tag.getCompound("Inventory"));
       this.progress = tag.getInt("Progress");
@@ -751,22 +786,14 @@ public class FreezerBlockEntity extends BlockEntity {
       this.outputCount = tag.getInt("OutputCount");
       this.maxOutputCount = tag.getInt("MaxOutputCount");
       this.redstonePowered = tag.getBoolean("RedstonePowered");
-      if (tag.contains("OutputTexture")) {
-         this.outputTexture = ResourceLocation.parse(tag.getString("OutputTexture"));
-      }
+      this.outputTexture = tag.contains("OutputTexture") ? ResourceLocation.tryParse(tag.getString("OutputTexture")) : null;
 
-      if (tag.contains("RecipeId")) {
-         this.pendingRecipeId = ResourceLocation.parse(tag.getString("RecipeId"));
-         this.needsRecipeRestore = true;
-         this.currentRecipeHolder = null;
-      } else {
-         this.pendingRecipeId = null;
-         this.needsRecipeRestore = false;
-         this.currentRecipeHolder = null;
-      }
-
-      if (this.level != null && !this.level.isClientSide) {
-         this.checkForMatchingRecipe();
+      this.pendingRecipeId = tag.contains("RecipeId") ? ResourceLocation.tryParse(tag.getString("RecipeId")) : null;
+      this.currentRecipeHolder = null;
+      if (this.pendingRecipeId != null && tag.contains("BatchRecipe")) {
+         var ops = registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+         this.currentRecipeHolder = FreezerRecipeSerializer.CODEC.codec().parse(ops, tag.get("BatchRecipe"))
+            .result().map(batch -> new RecipeHolder<>(this.pendingRecipeId, batch)).orElse(null);
       }
    }
 

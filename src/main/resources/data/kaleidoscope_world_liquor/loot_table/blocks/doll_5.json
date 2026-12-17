@@ -24,6 +24,15 @@
       "values": [
         "kaleidoscope_doll"
       ]
+    },
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:all_mods_loaded",
+        "values": [
+          "kaleidoscope_nether"
+        ]
+      }
     }
   ]
 }

@@ -12,6 +12,6 @@ abstract class GroundCritMixin {
     @ModifyExpressionValue(method = "actuallyHurt", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"))
     private float kwl$applyGroundCrit(float damage, DamageSource source) {
-        return EventHandlers.applyGroundCrit((LivingEntity) (Object) this, source, damage);
+        return EventHandlers.modifyDamage((LivingEntity) (Object) this, source, damage);
     }
 }

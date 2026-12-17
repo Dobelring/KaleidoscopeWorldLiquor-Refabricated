@@ -25,7 +25,8 @@ public class KaleidoscopeDollIntegration {
    }
 
    public static void register() {
-      if (!FabricLoader.getInstance().isModLoaded("kaleidoscope_doll")) {
+      if (!FabricLoader.getInstance().isModLoaded("kaleidoscope_doll")
+         || FabricLoader.getInstance().isModLoaded("kaleidoscope_nether")) {
          return;
       }
       KaleidoscopeDollIntegrationImpl.register(DOLL_BLOCKS, DOLL_ITEMS);

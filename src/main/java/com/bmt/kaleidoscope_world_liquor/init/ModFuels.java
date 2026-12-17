@@ -24,13 +24,8 @@ public final class ModFuels {
       for (String wood : woods) {
          addBlockFuel(wood + "_bar_cabinet");
          addBlockFuel(wood + "_cellar_cabinet");
+         addBlockFuel(wood + "_glass_bar_cabinet");
       }
-
-      addBlockFuel("oak_glass_bar_cabinet");
-      addBlockFuel("birch_glass_bar_cabinet");
-      addBlockFuel("spruce_glass_bar_cabinet");
-      addBlockFuel("dark_oak_glass_bar_cabinet");
-      addBlockFuel("cherry_glass_bar_cabinet");
       // 官方 1.2.0：酒馆折叠梯也在燃料表里
       FuelRegistry.INSTANCE.add(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("kaleidoscope_tavern", "stepladder")), 1800);
    }

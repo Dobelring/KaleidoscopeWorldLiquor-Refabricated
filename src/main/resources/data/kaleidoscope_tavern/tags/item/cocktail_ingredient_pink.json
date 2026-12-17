@@ -1,5 +1,9 @@
 {
   "values": [
-    "kaleidoscope_tavern:sakura_wine"
+    "kaleidoscope_tavern:sakura_wine",
+    {
+      "id": "kaleidoscope_orchards:peach_cider",
+      "required": false
+    }
   ]
 }

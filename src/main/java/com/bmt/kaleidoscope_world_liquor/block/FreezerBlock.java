@@ -303,11 +303,11 @@ public class FreezerBlock extends BaseEntityBlock {
    }
 
    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-      // 官方 1.2.0：有产出或配方在途时不再撒出原料
+      // 官方 1.2.0：开工前即使已匹配配方，原料也仍在库存中
       if (state.getBlock() != newState.getBlock()
          && level.getBlockEntity(pos) instanceof FreezerBlockEntity freezer
          && !freezer.hasOutput()
-         && !freezer.hasMatchingRecipe()) {
+         && !freezer.isWorking()) {
          for (int i = 0; i < 4; i++) {
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), freezer.inputInventory.getStackInSlot(i));
          }

@@ -5,7 +5,7 @@ import java.util.Random;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -40,7 +40,7 @@ public class DoubleDamageEffect extends MobEffect {
     * Applies the double-damage chance logic and returns the (possibly doubled) damage amount.
     * Called by damage event handlers; no event subscription is done here.
     */
-   public static float applyDoubleDamage(LivingEntity attacker, DamageSource source, float amount) {
+   public static float applyDoubleDamage(LivingEntity attacker, Entity target, float amount) {
       if (attacker == null || attacker.level().isClientSide()) {
          return amount;
       }
@@ -59,16 +59,11 @@ public class DoubleDamageEffect extends MobEffect {
       float finalDamage = amount * DAMAGE_MULTIPLIER;
       Level level = attacker.level();
       level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 1.5F);
-      Entity target = source.getEntity() != null ? source.getEntity() : attacker;
       if (attacker instanceof Player player) {
          player.crit(target);
-      } else {
-         for (int i = 0; i < 5; i++) {
-            double x = target.getX() + RANDOM.nextDouble() * 2.0 - 1.0;
-            double y = target.getY() + target.getBbHeight() / 2.0F;
-            double z = target.getZ() + RANDOM.nextDouble() * 2.0 - 1.0;
-            level.addParticle(ParticleTypes.CRIT, x, y, z, 0.0, -0.1, 0.0);
-         }
+      } else if (level instanceof ServerLevel server) {
+         server.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + target.getBbHeight() / 2,
+            target.getZ(), 5, 0.5, 0.5, 0.5, 0.1);
       }
 
       return finalDamage;
