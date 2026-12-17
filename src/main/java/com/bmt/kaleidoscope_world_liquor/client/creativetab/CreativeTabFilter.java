@@ -131,20 +131,22 @@ public final class CreativeTabFilter {
       @Override
       protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
          boolean active = selectedCategory == this.category;
-         boolean scissorEnabled = false;
          if (!active) {
-            // 页签挂在面板左缘（x = guiLeft-28）：把非激活页签裁到面板边界内（原版 getGuiLeft 为 protected，
-            // 用按钮自身坐标反推等价边界）
-            int screenH = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-            graphics.enableScissor(0, 0, this.getX() + 28, screenH);
-            scissorEnabled = true;
+             graphics.enableScissor(this.getX(), this.getY(), this.getX() + 28, this.getY() + this.getHeight());
          }
 
-         graphics.blitSprite(active ? TAB_TOP_SELECTED : TAB_TOP_UNSELECTED, this.getX(), this.getY(), 32, 26);
-         graphics.renderItem(this.category.icon.get(), this.getX() + 8, this.getY() + 5);
-         if (scissorEnabled) {
-            graphics.disableScissor();
+         // 原版顶部页签逆时针旋转 90°，让选中页签的开口与面板左缘相接。
+         var pose = graphics.pose();
+         pose.pushPose();
+         pose.translate(this.getX(), this.getY() + this.getHeight(), 0);
+         pose.mulPose(com.mojang.math.Axis.ZN.rotationDegrees(90.0F));
+         graphics.blitSprite(
+                 active ? TAB_TOP_SELECTED : TAB_TOP_UNSELECTED, 0, 0, this.getHeight(), this.getWidth());
+         pose.popPose();
+         if (!active) {
+             graphics.disableScissor();
          }
+         graphics.renderItem(this.category.icon.get(), this.getX() + 8, this.getY() + 5);
       }
    }
 }
