@@ -43,45 +43,46 @@ public final class ModBlocks {
         return register(PortHelper.createBlockId(name), factory, properties);
     }
 
-    private static VoxelShape[] drinkShapes(double height, double inset) {
-        // 1.20.1 原版 18 名酒的四组朝向碰撞箱：竖放/横放/横放旋转/平放，height 为瓶高，inset 为侧向内缩
-        double c1 = 6.0, c2 = 10.0;        // 竖放内圈
-        double s1 = 2.0, s2 = 14.0;        // 横放外圈
-        double h = height, half1 = 6.0, half2 = 10.0;
+    // 一瓶居中，二至四瓶的中心距方块中心四个像素。
+    private static VoxelShape[] drinkShapes(double height, double radius) {
+        double inner = 8 - radius;
+        double outer = 8 + radius;
+        double left = inner - 4;
+        double right = outer + 4;
         return new VoxelShape[]{
-                Block.box(c1 - inset / 2, 0, c1 - inset / 2, c2 + inset / 2, h, c2 + inset / 2),
-                Block.box(s1, 0, 5.0 + inset / 2, s2, h, 11.0 - inset / 2),
-                Shapes.or(Block.box(s1, 0, 10.0 - inset / 2 + 4, s2, h, 14.0 + inset / 2),
-                        Block.box(6.0 - inset / 2, 0, 1.0 + inset / 2, 10.0 + inset / 2, h, 5.0 - inset / 2 + 4)),
-                Block.box(1.0 + inset / 2, 0, 1.0 + inset / 2, 15.0 - inset / 2, h, 15.0 - inset / 2)
+                Block.box(inner, 0, inner, outer, height, outer),
+                Block.box(left, 0, inner, right, height, outer),
+                Shapes.or(Block.box(left, 0, inner + 4, right, height, right),
+                        Block.box(inner, 0, left, outer, height, right)),
+                Block.box(left, 0, left, right, height, right)
         };
     }
 
-    private static Block drinkReg(String name, double height, double inset) {
+    private static Block drinkReg(String name, double height, double radius) {
         ResourceKey<Block> key = PortHelper.createBlockId(name);
         return Registry.register(BuiltInRegistries.BLOCK, key, DrinkBlock.create()
                 .setId(key)
                 .maxCount(4)
-                .shapes(drinkShapes(height, inset))
+                .shapes(drinkShapes(height, radius))
                 .build());
     }
 
     // ========== 15 名酒（DrinkBlock 复用前置 tavern 类，liquor ns 注册） ==========
-    public static final Block BOMBAY_SAPPHIRE_GIN = drinkReg("bombay_sapphire_gin", 16.0, 0.0);
-    public static final Block JACK_DANIEL = drinkReg("jack_daniel", 13.0, 1.0);
-    public static final Block SMIRNOFF_RED_VODKA = drinkReg("smirnoff_red_vodka", 16.0, 0.0);
-    public static final Block ABSOLUT_VODKA = drinkReg("absolut_vodka", 14.0, 1.0);
-    public static final Block PINA_COLADA = drinkReg("pina_colada", 15.0, 0.0);
-    public static final Block MAOTAI = drinkReg("maotai", 13.0, 1.0);
-    public static final Block BACARDI_CARTA_BLANCA = drinkReg("bacardi_carta_blanca", 16.0, 0.0);
-    public static final Block SPIRYT_VODKA = drinkReg("spiryt_vodka", 16.0, 0.0);
-    public static final Block SKYY_VODKA = drinkReg("skyy_vodka", 16.0, 0.0);
-    public static final Block JOHNNIE_WALKER = drinkReg("johnnie_walker", 14.0, 0.0);
-    public static final Block LAFITE_1982 = drinkReg("lafite_1982", 16.0, 0.0);
-    public static final Block STRONGBOW = drinkReg("strongbow", 16.0, 0.0);
-    public static final Block DASSAI = drinkReg("dassai", 16.0, 0.0);
-    public static final Block KWAS_CHLEBOWY = drinkReg("kwas_chlebowy", 16.0, 1.0);
-    public static final Block BAMBOO_LEAF_GREEN_LIQUOR = drinkReg("bamboo_leaf_green_liquor", 13.0, 1.0);
+    public static final Block BOMBAY_SAPPHIRE_GIN = drinkReg("bombay_sapphire_gin", 16.0, 3.0);
+    public static final Block JACK_DANIEL = drinkReg("jack_daniel", 13.0, 3.5);
+    public static final Block SMIRNOFF_RED_VODKA = drinkReg("smirnoff_red_vodka", 16.0, 2.0);
+    public static final Block ABSOLUT_VODKA = drinkReg("absolut_vodka", 14.0, 3.0);
+    public static final Block PINA_COLADA = drinkReg("pina_colada", 15.0, 2.0);
+    public static final Block MAOTAI = drinkReg("maotai", 13.0, 3.0);
+    public static final Block BACARDI_CARTA_BLANCA = drinkReg("bacardi_carta_blanca", 16.0, 2.0);
+    public static final Block SPIRYT_VODKA = drinkReg("spiryt_vodka", 16.0, 3.0);
+    public static final Block SKYY_VODKA = drinkReg("skyy_vodka", 16.0, 2.0);
+    public static final Block JOHNNIE_WALKER = drinkReg("johnnie_walker", 14.0, 2.0);
+    public static final Block LAFITE_1982 = drinkReg("lafite_1982", 16.0, 2.0);
+    public static final Block STRONGBOW = drinkReg("strongbow", 16.0, 2.0);
+    public static final Block DASSAI = drinkReg("dassai", 16.0, 2.0);
+    public static final Block KWAS_CHLEBOWY = drinkReg("kwas_chlebowy", 16.0, 3.0);
+    public static final Block BAMBOO_LEAF_GREEN_LIQUOR = drinkReg("bamboo_leaf_green_liquor", 13.0, 3.0);
 
     // cool_tea / sour_plum 是矮罐造型，碰撞箱与酒瓶不同（1.20.1 原版为 box(4,0,5,12,14,11) 系）
     public static VoxelShape[] canShapes(double height) {

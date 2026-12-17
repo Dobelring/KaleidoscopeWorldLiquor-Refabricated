@@ -1,5 +1,6 @@
 package com.bmt.kaleidoscope_world_liquor.mixin;
 
+import com.bmt.kaleidoscope_world_liquor.LuckSettings;
 import com.bmt.kaleidoscope_world_liquor.init.ModEffects;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.HashSet;
@@ -25,15 +26,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 挂在 {@code LootTable#getRandomItemsRaw(LootContext, Consumer)}——所有顶层入口
  * （箱子/方块掉落/实体掉落/钓鱼）最终都经此方法；嵌套子表（loot_table 引用）也经
  * 此方法，故用深度计数只认顶层。命中幸运+ 后取消原调用，改为「收集本表正常掉落
- * → 按档位每档 25% 重掷本表、只补未出现过的新物品 → 一次性转发」，
+ * → 按数据包概率（默认每档 25%） 重掷本表、只补未出现过的新物品 → 一次性转发」，
  * 与官方 LuckLootModifier 行为一致（重掷经同一深度守卫天然防自递归）。
  */
 @Mixin(LootTable.class)
 public class LootTableLuckMixin {
     @Unique
     private static final ThreadLocal<Integer> KWL_LUCK_DEPTH = ThreadLocal.withInitial(() -> 0);
-    @Unique
-    private static final float KWL_CHANCE_PER_LEVEL = 0.25F;
     @Unique
     private static final int KWL_MAX_LEVEL = 5;
 
@@ -70,7 +69,7 @@ public class LootTableLuckMixin {
             }
 
             for (int i = 0; i < level; i++) {
-                if (context.getRandom().nextFloat() < KWL_CHANCE_PER_LEVEL) {
+                if (context.getRandom().nextFloat() < LuckSettings.chance()) {
                     table.getRandomItems(context, stack -> {
                         if (!stack.isEmpty() && seenItems.add(stack.getItem())) {
                             generatedLoot.add(stack);
