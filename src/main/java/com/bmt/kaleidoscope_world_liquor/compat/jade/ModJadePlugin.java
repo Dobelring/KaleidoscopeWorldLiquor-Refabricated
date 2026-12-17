@@ -22,6 +22,6 @@ public class ModJadePlugin implements IWailaPlugin {
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(FreezerComponentProvider.INSTANCE, FreezerBlock.class);
         // 官方 1.1.11：冰柜牛奶流体 tooltip（自定义奶贴图进度条 + 覆盖默认流体条）
-        registration.registerBlockComponent(FreezerFluidProviders.TooltipProvider.INSTANCE, FreezerBlock.class);
+        registration.registerBlockComponent(new FreezerFluidProviders.TooltipProvider(registration), FreezerBlock.class);
     }
 }

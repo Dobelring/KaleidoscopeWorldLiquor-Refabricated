@@ -22,7 +22,8 @@ public class FreezerComponentProvider implements IBlockComponentProvider {
     public void appendTooltip(@NotNull ITooltip tooltip, @NotNull BlockAccessor accessor, @NotNull IPluginConfig config) {
         if (accessor.getBlockEntity() instanceof FreezerBlockEntity be
                 && accessor.getBlockState().getValue(FreezerBlock.WORKING)) {
-            int remaining = Math.max(0, (be.getMaxProgress() - be.getProgress()) / 20);
+            int ticks = Math.max(0, be.getMaxProgress() - be.getProgress());
+            String remaining = net.minecraft.util.StringUtil.formatTickDuration(ticks, 20.0F);
             tooltip.add(Component.translatable("jade.kaleidoscope_world_liquor.freezer.remaining_time", remaining));
         }
     }
