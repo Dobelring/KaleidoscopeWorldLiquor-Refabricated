@@ -90,19 +90,12 @@ public class EventHandlers {
     private static final TagKey<EntityType<?>> BOSSES_TAG = TagKey.create(
         Registries.ENTITY_TYPE, new ResourceLocation("kaleidoscope_world_liquor", "bosses")
     );
-    // 原 getPersistentData() 用的两个标记键：保留官方常量名作对照；
-    // Fabric 侧改用下方 UUID 集合承载（无 Entity#getPersistentData），故本常量仅存档参照。
-    private static final String BEHEADED_MARKER = "kaleidoscope_world_liquor_beheaded";
     private static final String CREATIVE_FLIGHT_MARKER = "kaleidoscope_world_liquor_creative_flight";
     private static final TagKey<Block> CROPS_TAG = BlockTags.CROPS;
     private static final TagKey<Block> ORES_TAG = TagKey.create(Registries.BLOCK, new ResourceLocation("forge", "ores"));private static final int TREASURE_SENSE_RADIUS = 24;
 
-    /**
-     * 斩首标记。原 Forge 用 {@code Entity#getPersistentData()}（随实体 NBT 落盘），
-     * Fabric 无该 API，改为进程内 UUID 集合：标记只需存活到该实体下一次死亡掉落，
-     * 期间实体不会跨存档重启，可接受的等价降级（见批次报告）。
-     */
-    private static final Set<UUID> BEHEADED_ENTITIES = new HashSet<>();
+    // 仅在内部致命伤害及其同步掉落回调期间标记目标。
+    private static final Set<LivingEntity> BEHEADING_IN_PROGRESS = new HashSet<>();
 
     /**
      * 创造模式飞行授予标记（原 CREATIVE_FLIGHT_MARKER 写进 Player#getPersistentData 的布尔值）。
@@ -222,18 +215,10 @@ public class EventHandlers {
         return true;
     }
 
-    /**
-     * 原 onLivingAttack(LivingAttackEvent) → ServerLivingEntityEvents.ALLOW_DAMAGE。
-     * <p>
-     * ALLOW_DAMAGE 注入在 LivingEntity#hurt 的 isSleeping 判定前（isInvulnerableTo/
-     * 客户端侧/已死亡判定之后），返回 false 即取消本次伤害——与 Forge setCanceled 等价。
-     * 官方 handler 里的“取消 + 直接结算 10000 伤害”重入结构原样保留：
-     * 内层 target.hurt(...) 会再次触发 ALLOW_DAMAGE 并重新掷斩首概率（与官方
-     * LivingAttackEvent 重入行为一致，逐层 4% 概率自然收敛）。
-     *
-     * @return true 允许伤害；false 取消本次伤害（斩首触发时）
-     */
     public static boolean onLivingAttack(LivingEntity target, DamageSource source, float amount) {
+        if (BEHEADING_IN_PROGRESS.contains(target)) {
+            return true;
+        }
         if (ModEffects.ELBOW_STRIKE != null
             && source.getDirectEntity() instanceof LivingEntity attacker
             && attacker.hasEffect(ModEffects.ELBOW_STRIKE)) {
@@ -244,7 +229,7 @@ public class EventHandlers {
             // ATTACK_KNOCKBACK 属性值（Forge 注释原话 "Initialize this value to the attack
             // knockback attribute of the player"），强度 = 0.5 × i（原版公式）。原版 Fabric
             // 无此补丁、玩家攻击不读该属性，故这里按 Forge 同款公式直接结算：
-            // SMCEffect 给玩家 +9 属性 → 强度 0.5 × 9 = 4.5，与官方一致。
+            // 按当前效果等级和实际击退属性结算。
             if (!target.level().isClientSide() && target != attacker) {
                 double knockbackAttr = attacker.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
                 if (knockbackAttr > 0.0D) {
@@ -264,29 +249,24 @@ public class EventHandlers {
                 double extraChance = amplifier * 0.03;
                 double totalChance = baseChance + extraChance;
                 if (RANDOM.nextDouble() < totalChance) {
-                    // 原 target.getPersistentData().putBoolean(BEHEADING_MARKER, true)
-                    BEHEADED_ENTITIES.add(target.getUUID());
-                    float safeDamage = 10000.0F;
-                    float healthBefore = target.getHealth();
-                    if (attacker instanceof Player player) {
-                        target.hurt(attacker.damageSources().playerAttack(player), safeDamage);
-                    } else {
-                        target.hurt(attacker.damageSources().mobAttack(attacker), safeDamage);
-                    }
-
-                    float healthAfter = target.getHealth();
-                    if (Float.isNaN(healthAfter) || healthAfter > healthBefore) {
-                        target.setHealth(1.0F);
-                        if (attacker instanceof Player player) {
-                            target.hurt(attacker.damageSources().playerAttack(player), 2.0F);
-                        } else {
-                            target.hurt(attacker.damageSources().mobAttack(attacker), 2.0F);
+                    BEHEADING_IN_PROGRESS.add(target);
+                    try {
+                        DamageSource killSource = attacker instanceof Player player
+                            ? target.damageSources().playerAttack(player)
+                            : target.damageSources().mobAttack(attacker);
+                        float healthBefore = target.getHealth();
+                        target.hurt(killSource, 10000.0F);
+                        float healthAfter = target.getHealth();
+                        if (target.isAlive() && (Float.isNaN(healthAfter) || healthAfter >= healthBefore)) {
+                            target.setHealth(1.0F);
+                            target.hurt(killSource, 2.0F);
+                            if (target.isAlive()) {
+                                target.setHealth(0.0F);
+                                target.die(source);
+                            }
                         }
-
-                        if (target.isAlive()) {
-                            target.setHealth(0.0F);
-                            target.die(source);
-                        }
+                    } finally {
+                        BEHEADING_IN_PROGRESS.remove(target);
                     }
                     return false; // 原 event.setCanceled(true)：原始攻击伤害不生效
                 }
@@ -354,7 +334,7 @@ public class EventHandlers {
     public static void onLivingDropsBeheading(LivingEntity entity, Collection<ItemEntity> drops) {
         if (!entity.isAlive()
             && !entity.level().isClientSide()
-            && BEHEADED_ENTITIES.remove(entity.getUUID())) {
+            && BEHEADING_IN_PROGRESS.contains(entity)) {
             addBeheadingHeadIfMissing(entity, drops);
         }
     }

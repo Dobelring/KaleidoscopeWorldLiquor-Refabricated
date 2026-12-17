@@ -18,12 +18,14 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.Vec2;
 import org.joml.Matrix4f;
 import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
@@ -155,8 +157,13 @@ public final class FreezerFluidProviders {
         }
     }
 
-    public enum TooltipProvider implements IBlockComponentProvider {
-        INSTANCE;
+    public static final class TooltipProvider implements IBlockComponentProvider {
+        private final IWailaClientRegistration registration;
+        private BlockPos workingPos;
+
+        TooltipProvider(IWailaClientRegistration registration) {
+            this.registration = registration;
+        }
 
         public ResourceLocation getUid() {
             return FreezerJadePlugin.FREEZER_FLUID_UID;
@@ -167,6 +174,24 @@ public final class FreezerFluidProviders {
         }
 
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            var pos = accessor.getPosition();
+            if (accessor.getBlockEntity() instanceof FreezerBlockEntity freezer && freezer.isWorking()) {
+                workingPos = pos.immutable();
+                accessor.getServerData().remove("JadeFluidStorage");
+                accessor.getServerData().remove("JadeFluidStorageUid");
+                tooltip.remove(Identifiers.UNIVERSAL_FLUID_STORAGE);
+                return;
+            }
+            boolean finished = pos.equals(workingPos);
+            workingPos = null;
+            if (finished) {
+                var handler = registration.getAccessorHandler(accessor.getAccessorType());
+                if (handler != null) {
+                    if (handler.shouldRequestData(accessor)) {
+                        handler.requestData(accessor);
+                    }
+                }
+            }
             if (accessor.getServerData().getBoolean("KWL_IsMilk")) {
                 if (accessor.getBlockEntity() instanceof FreezerBlockEntity be) {
                     if (!be.tank.isResourceBlank()) {

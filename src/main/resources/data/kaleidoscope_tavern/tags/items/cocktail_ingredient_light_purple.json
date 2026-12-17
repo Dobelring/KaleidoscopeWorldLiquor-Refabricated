@@ -1,9 +1,6 @@
 {
-  "replace": true,
-  "values": [
-    "kaleidoscope_tavern:wine",
-    "kaleidoscope_tavern:champagne",
-    "kaleidoscope_tavern:brandy",
-    "kaleidoscope_tavern:carignan"
+  "values": [],
+  "fabric:remove": [
+    "kaleidoscope_tavern:sakura_wine"
   ]
 }

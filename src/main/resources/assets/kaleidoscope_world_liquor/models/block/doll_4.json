@@ -1,7 +1,7 @@
 {
   "parent": "kaleidoscope_world_liquor:custom/doll_4",
   "textures": {
-    "all": "kaleidoscope_world_liquor:custom/doll_4",
+    "all": "kaleidoscope_world_liquor:block/doll_4",
     "particle": "block/white_wool",
     "0": "kaleidoscope_world_liquor:block/doll_4",
     "missing": "kaleidoscope_world_liquor:block/doll_4"

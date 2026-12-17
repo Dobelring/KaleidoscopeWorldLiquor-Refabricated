@@ -21,6 +21,6 @@ public class FreezerJadePlugin implements IWailaPlugin {
     }
 
     public void registerClient(IWailaClientRegistration registration) {
-        registration.registerBlockComponent(FreezerFluidProviders.TooltipProvider.INSTANCE, FreezerBlock.class);
+        registration.registerBlockComponent(new FreezerFluidProviders.TooltipProvider(registration), FreezerBlock.class);
     }
 }

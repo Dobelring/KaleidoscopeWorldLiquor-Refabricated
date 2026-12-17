@@ -43,6 +43,7 @@ public class KaleidoscopeWorldLiquor implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        LuckSettings.register();
         ForgeConfigRegistry.INSTANCE.register(MODID, Type.COMMON, ModConfigs.SPEC);
 
         // 注册顺序：音效/效果/附魔先行，流体先于引用流体的方块，方块先于方块物品，
