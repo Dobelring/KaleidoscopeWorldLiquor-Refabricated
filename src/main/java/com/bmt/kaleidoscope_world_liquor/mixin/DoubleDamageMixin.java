@@ -1,11 +1,8 @@
 package com.bmt.kaleidoscope_world_liquor.mixin;
 
-import com.bmt.kaleidoscope_world_liquor.init.ModEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -26,12 +23,7 @@ public class DoubleDamageMixin {
             )
     )
     private float kaleidoscope_world_liquor$doubleDamage(float original, ServerLevel level, DamageSource source, float amount) {
-        if (source.getEntity() instanceof LivingEntity attacker) {
-            MobEffectInstance effectInstance = attacker.getEffect(ModEffects.DOUBLE_DAMAGE);
-            if (effectInstance != null && com.bmt.kaleidoscope_world_liquor.effect.DoubleDamageHelper.rollAndBroadcast(attacker, (LivingEntity) (Object) this, effectInstance.getAmplifier())) {
-                return original * 2.0F;
-            }
-        }
-        return original;
+        LivingEntity target = (LivingEntity) (Object) this;
+        return com.bmt.kaleidoscope_world_liquor.event.EventHandlers.modifyDamage(target, source, original);
     }
 }

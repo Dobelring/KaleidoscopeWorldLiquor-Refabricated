@@ -85,8 +85,7 @@ public final class EventHandlers {
 
     public static void register() {
         // ===== 淘金热：击败生物双倍掉落 =====
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register(EventHandlers::tequilaCapDamage);
-        // 破势并入 ALLOW_DAMAGE（tequilaCapDamage 内处理，避免无敌帧吞伤）
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register(EventHandlers::allowDamage);
         // ===== 淘金热：挖方块双倍掉落 =====
         PlayerBlockBreakEvents.AFTER.register(EventHandlers::onBlockBreak);
         // ===== 飞行认领：登录按存档 mayfly/flying 对账（孤儿飞行由两段式回收兜底），断开清理 =====
@@ -183,67 +182,50 @@ public final class EventHandlers {
         }
     }
 
-    /** 龙舌兰（tequila）：单次伤害不超过最大生命的百分比（40%-5%/级，下限 5%） */
-    private static boolean tequilaCapDamage(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, float amount) {
-        if (BEHEADING_IN_PROGRESS.contains(entity)) {
-            return true;
+    private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
+        return BEHEADING_IN_PROGRESS.contains(entity) || !tryBeheading(entity, source);
+    }
+
+    public static float modifyDamage(LivingEntity target, DamageSource source, float damage) {
+        var tequila = target.getEffect(ModEffects.TEQUILA);
+        if (tequila != null) {
+            float fraction = Math.max(0.05F, 0.4F - tequila.getAmplifier() * 0.05F);
+            damage = Math.min(damage, target.getMaxHealth() * fraction);
         }
-        var effect = entity.getEffect(ModEffects.TEQUILA);
-        if (effect != null) {
-            float maxDamagePercent = Math.max(0.05F, 0.4F - effect.getAmplifier() * 0.05F);
-            float maxAllowedDamage = entity.getMaxHealth() * maxDamagePercent;
-            if (amount > maxAllowedDamage) {
-                entity.hurt(source, maxAllowedDamage);
-                return false;
+        if (damage <= 0 || BEHEADING_IN_PROGRESS.contains(target)) {
+            return damage;
+        }
+        damage = applyMeleeEffects(target, source, damage);
+        if (damage > 0 && source.getEntity() instanceof LivingEntity attacker) {
+            var effectInstance = attacker.getEffect(ModEffects.DOUBLE_DAMAGE);
+            if (effectInstance != null && com.bmt.kaleidoscope_world_liquor.effect.DoubleDamageHelper.rollAndBroadcast(attacker, target, effectInstance.getAmplifier())) {
+                return damage * 2.0F;
             }
         }
-        // 破势（ground_crit）：地面近战 20%+10%/级 → 暴击 1.5 倍（非原版跳劈时）
-        // Fabric 无伤害修改事件，与龙舌兰同款 cancel+重打一次结算（AFTER_DAMAGE 补刀会被无敌帧吞）
-        // 官方 1.2.0：破势放宽为任意持效果生物（玩家播原版暴击，其余播音效+粒子）
-        if (source.getDirectEntity() instanceof LivingEntity critAttacker
-                && critAttacker.hasEffect(ModEffects.GROUND_CRIT)
-                && isMeleeAttack(source)
-                && !CRIT_PROCESSING.contains(entity.getUUID())) {
-            int critAmplifier = critAttacker.getEffect(ModEffects.GROUND_CRIT).getAmplifier();
-            double totalCritChance = 0.2 + critAmplifier * 0.1;
-            if (!isVanillaCrit(critAttacker) && RANDOM.nextDouble() < totalCritChance) {
-                CRIT_PROCESSING.add(entity.getUUID());
-                try {
-                    if (critAttacker instanceof Player critPlayer) {
-                        critPlayer.crit(entity);
-                        DamageSource critSource = entity.damageSources().playerAttack(critPlayer);
-                        if (entity.level() instanceof net.minecraft.server.level.ServerLevel serverLevel
-                                && entity.hurtServer(serverLevel, critSource, amount * 1.5F)) {
-                            return false;
-                        }
-                    } else {
-                        // 非玩家生物破势：播放暴击音+粒子（官方 1.2.0 spawnCritEffect）
-                        entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(),
-                                net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.5F);
-                        for (int i = 0; i < 5; i++) {
-                            double px = entity.getX() + (entity.level().getRandom().nextDouble() - 0.5) * 2.0;
-                            double py = entity.getY() + entity.getBbHeight() * 0.5 + entity.level().getRandom().nextDouble();
-                            double pz = entity.getZ() + (entity.level().getRandom().nextDouble() - 0.5) * 2.0;
-                            entity.level().addParticle(net.minecraft.core.particles.ParticleTypes.CRIT, px, py, pz, 0.0, -0.1, 0.0);
-                        }
-                        DamageSource critSource = entity.damageSources().mobAttack(critAttacker);
-                        if (entity.level() instanceof net.minecraft.server.level.ServerLevel serverLevel
-                                && entity.hurtServer(serverLevel, critSource, amount * 1.5F)) {
-                            return false;
-                        }
-                    }
-                    // 结算失败则放行原伤害
-                    return true;
-                } finally {
-                    CRIT_PROCESSING.remove(entity.getUUID());
-                }
-            }
+        return damage;
+    }
+
+    private static float applyMeleeEffects(LivingEntity target, DamageSource source, float damage) {
+        if (!(source.getDirectEntity() instanceof LivingEntity attacker)) {
+            return damage;
         }
-        // 手肘击（elbow_strike）攻击音效
-        if (source.getEntity() instanceof LivingEntity attacker && attacker.hasEffect(ModEffects.ELBOW_STRIKE)) {
+        if (attacker.hasEffect(ModEffects.ELBOW_STRIKE)) {
             attacker.playSound(com.bmt.kaleidoscope_world_liquor.init.ModSounds.ICE_TEA_EAT, 0.6F, 1.0F);
         }
-        return !tryBeheading(entity, source);
+        var crit = attacker.getEffect(ModEffects.GROUND_CRIT);
+        if (crit == null || !isMeleeAttack(source) || isVanillaCrit(attacker)
+                || attacker.getRandom().nextDouble() >= 0.2 + crit.getAmplifier() * 0.1) {
+            return damage;
+        }
+        if (attacker instanceof Player player) {
+            player.crit(target);
+        } else if (target.level() instanceof ServerLevel level) {
+            level.playSound(null, target.getX(), target.getY(), target.getZ(),
+                    net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.5F);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, target.getX(),
+                    target.getY() + target.getBbHeight() * 0.5, target.getZ(), 5, 0.5, 0.5, 0.5, 0.1);
+        }
+        return damage * 1.5F;
     }
 
     private static boolean tryBeheading(LivingEntity target, DamageSource source) {
@@ -299,10 +281,6 @@ public final class EventHandlers {
             entity.level().addFreshEntity(drop);
         }
     }
-
-    /** 破势（ground_crit）：地面近战 20%+10%/级 触发暴击 ×1.5（非原版跳劈时）；
-     *  Fabric 无伤害修改事件，用 AFTER_DAMAGE 补 0.5 倍额外伤害 + 暴击粒子 */
-    private static final java.util.Set<java.util.UUID> CRIT_PROCESSING = new java.util.HashSet<>();
 
     private static boolean isMeleeAttack(DamageSource source) {
         if (source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) || source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {

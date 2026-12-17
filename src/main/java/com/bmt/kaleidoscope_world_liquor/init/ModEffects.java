@@ -59,22 +59,22 @@ public final class ModEffects {
     }
 
     public static void register() {
-        TEQUILA = register("tequila", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xFFC700, BaseEffect.TICK_NEVER));
-        CAPTAIN_GIFT = register("captain_gift", new BaseEffect(MobEffectCategory.BENEFICIAL, 0x1E93FF, BaseEffect.TICK_NEVER));
-        TREASURE_GUIDE = register("treasure_guide", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xFFC700, BaseEffect.TICK_NEVER));
+        TEQUILA = register("tequila", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xFFD700, BaseEffect.TICK_NEVER));
+        CAPTAIN_GIFT = register("captain_gift", new BaseEffect(MobEffectCategory.BENEFICIAL, 0x1E90FF, BaseEffect.TICK_NEVER));
+        TREASURE_GUIDE = register("treasure_guide", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xFFD700, BaseEffect.TICK_NEVER));
         MULTI_JUMP = register("multi_jump", new BaseEffect(MobEffectCategory.BENEFICIAL, 0x00FF00, BaseEffect.TICK_NEVER));
         REVERSE_GRAVITY = register("reverse_gravity", new BaseEffect(MobEffectCategory.NEUTRAL, 0x00FFFF, BaseEffect.TICK_NEVER));
-        BOATING_MASTER = register("boating_master", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xBFFFFF, BaseEffect.TICK_NEVER));
-        HOSTILE_DETECTION = register("hostile_detection", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xFF4404, BaseEffect.TICK_NEVER));
+        BOATING_MASTER = register("boating_master", new BaseEffect(MobEffectCategory.BENEFICIAL, 0x00BFFF, BaseEffect.TICK_NEVER));
+        HOSTILE_DETECTION = register("hostile_detection", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xFF4444, BaseEffect.TICK_NEVER));
         BEHEADING = register("beheading", new BaseEffect(MobEffectCategory.BENEFICIAL, 0x8B0000, BaseEffect.TICK_NEVER));
         FROST_WALKER = register("frost_walker", new BaseEffect(MobEffectCategory.BENEFICIAL, 0x87CEEB, BaseEffect.TICK_NEVER));
-        TREASURE_SENSE = register("treasure_sense", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xFFC700, BaseEffect.TICK_NEVER));
-        GROUND_CRIT = register("ground_crit", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xFF3207, BaseEffect.TICK_NEVER));
-        EXPLOSION = register("explosion", new InstantEffects.ExplosionEffect(0xFF0FA2));
-        LEVEL_BOOST = register("level_boost", new InstantEffects.LevelBoostEffect(0x2EBD51));
+        TREASURE_SENSE = register("treasure_sense", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xFFD700, BaseEffect.TICK_NEVER));
+        GROUND_CRIT = register("ground_crit", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xFF6347, BaseEffect.TICK_NEVER));
+        EXPLOSION = register("explosion", new InstantEffects.ExplosionEffect(0xFF4500));
+        LEVEL_BOOST = register("level_boost", new InstantEffects.LevelBoostEffect(0x00FF00));
         CONTINUOUS_HEAL = register("continuous_heal", new ContinuousHealEffect());
         LUCK = register("luck", new BaseEffect(MobEffectCategory.BENEFICIAL, 0x3CB371, BaseEffect.TICK_NEVER));
-        CREATIVE_FLIGHT = register("creative_flight", new BaseEffect(MobEffectCategory.BENEFICIAL, 0x87C8BA, BaseEffect.TICK_NEVER));
+        CREATIVE_FLIGHT = register("creative_flight", new BaseEffect(MobEffectCategory.BENEFICIAL, 0x87CEFA, BaseEffect.TICK_NEVER));
         CRAZY = register("crazy", new InstantEffects.CrazyEffect());
         RESPAWN = register("respawn", new InstantEffects.RespawnEffect());
         DOUBLE_DAMAGE = register("double_damage", new InstantEffects.DoubleDamageEffect());

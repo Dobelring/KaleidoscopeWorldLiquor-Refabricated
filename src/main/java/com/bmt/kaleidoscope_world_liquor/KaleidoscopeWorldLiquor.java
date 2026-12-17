@@ -30,6 +30,7 @@ public final class KaleidoscopeWorldLiquor implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        LuckSettings.register();
         // 官方 1.2.0：干杯之歌服务端跟踪 + 家具燃料 + CarryOn 搬运黑名单
         com.bmt.kaleidoscope_world_liquor.event.FriendsDrinkEvent.register();
         com.bmt.kaleidoscope_world_liquor.init.ModFuels.register();

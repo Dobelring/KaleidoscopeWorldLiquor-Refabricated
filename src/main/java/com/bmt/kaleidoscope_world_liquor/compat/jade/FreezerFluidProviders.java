@@ -11,6 +11,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.BlockPos;
+import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -88,9 +90,11 @@ public final class FreezerFluidProviders {
     }
 
     public static final class TooltipProvider implements IBlockComponentProvider {
-        public static final TooltipProvider INSTANCE = new TooltipProvider();
+        private final IWailaClientRegistration registration;
+        private BlockPos workingPos;
 
-        private TooltipProvider() {
+        TooltipProvider(IWailaClientRegistration registration) {
+            this.registration = registration;
         }
 
         @Override
@@ -106,6 +110,25 @@ public final class FreezerFluidProviders {
 
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            var pos = accessor.getPosition();
+            if (accessor.getBlockEntity() instanceof FreezerBlockEntity freezer && freezer.isWorking()) {
+                workingPos = pos.immutable();
+                accessor.getServerData().remove("JadeFluidStorage");
+                accessor.getServerData().remove("JadeFluidStorageUid");
+                tooltip.remove(JadeIds.UNIVERSAL_FLUID_STORAGE);
+                return;
+            }
+            boolean finished = pos.equals(workingPos);
+            workingPos = null;
+            if (finished) {
+                var handler = registration.getAccessorHandler(accessor.getAccessorType());
+                if (handler != null) {
+                    var providers = handler.shouldRequestData(accessor);
+                    if (!providers.isEmpty()) {
+                        handler.requestData(accessor, providers);
+                    }
+                }
+            }
             boolean milk = FreezerFluidProviders.isMilk(accessor);
             boolean stale = FreezerFluidProviders.isStaleMilkData(accessor);
             if (milk || stale) {

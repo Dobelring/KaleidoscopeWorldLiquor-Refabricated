@@ -139,7 +139,7 @@
   "effect.kaleidoscope_world_liquor.treasure_sense.description": "Highlights containers and entities with loot tables nearby",
   "effect.kaleidoscope_world_liquor.ground_crit": "Stridebreaker",
   "effect.kaleidoscope_world_liquor.ground_crit.description": "Melee strikes on ground have a chance to deal critical damage",
-  "effect.kaleidoscope_world_liquor.level_boost": "Brewed from scarlet lake water, carries a peculiar briny, sweet scent",
+  "effect.kaleidoscope_world_liquor.level_boost": "Level Boost",
   "effect.kaleidoscope_world_liquor.level_boost.description": "Boosts XP gain",
   "effect.kaleidoscope_world_liquor.explosion": "Explosion",
   "effect.kaleidoscope_world_liquor.crazy": "INSANITY!!!",
