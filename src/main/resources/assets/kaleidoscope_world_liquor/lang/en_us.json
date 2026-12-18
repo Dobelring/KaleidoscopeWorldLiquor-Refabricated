@@ -277,5 +277,9 @@
   "advancements.kaleidoscope_world_liquor.collect_all_liquor.description": "Collect all liquors",
   "block.kaleidoscope_world_liquor.poplar_bar_cabinet": "Poplar Bar Cabinet",
   "block.kaleidoscope_world_liquor.poplar_cellar_cabinet": "Poplar Cellar Cabinet",
-  "block.kaleidoscope_world_liquor.poplar_glass_bar_cabinet": "Poplar Glass Bar Cabinet"
+  "block.kaleidoscope_world_liquor.poplar_glass_bar_cabinet": "Poplar Glass Bar Cabinet",
+  "advancements.kaleidoscope_world_liquor.rusty_lake.title": "Rusty Lake",
+  "advancements.kaleidoscope_world_liquor.rusty_lake.description": "Obtain a Glass of Shrimp Cocktail",
+  "advancements.kaleidoscope_world_liquor.cheers.title": "Cheers~",
+  "advancements.kaleidoscope_world_liquor.cheers.description": "Obtain a Glass of Highball"
 }

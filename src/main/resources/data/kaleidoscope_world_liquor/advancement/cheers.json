@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "highball": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kaleidoscope_world_liquor:highball"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancements.kaleidoscope_world_liquor.cheers.title"
+    },
+    "description": {
+      "translate": "advancements.kaleidoscope_world_liquor.cheers.description"
+    },
+    "icon": {
+      "id": "kaleidoscope_world_liquor:highball",
+      "count": 1
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "highball"
+    ]
+  ]
+}

@@ -75,7 +75,6 @@ public final class ModCreativeModeTabs {
         accept(output, LIQUOR_ITEMS, ModItems.AROUND_THE_WORLD);
         accept(output, LIQUOR_ITEMS, ModItems.HIGHBALL);
         accept(output, LIQUOR_ITEMS, ModItems.LONG_ISLAND_ICED_TEA);
-        accept(output, LIQUOR_ITEMS, ModItems.PINE_COLADA);
         accept(output, LIQUOR_ITEMS, ModItems.GIN_TONIC);
         accept(output, LIQUOR_ITEMS, ModItems.FREEZER);
         // twilight 缺席时，联动食物由本模组代注册并进酒水栏
