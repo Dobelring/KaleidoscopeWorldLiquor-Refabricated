@@ -216,6 +216,7 @@ public class ModBlocks {
    public static final Block AROUND_THE_WORLD = new CocktailBlock();
    public static final Block LONG_ISLAND_ICED_TEA = new CocktailBlock();
    public static final Block SHRIMP_COOKTAIL = new CocktailBlock();
+   // 仅为旧存档保留椰林飘香，1.2.1 起移除配方和创造栏入口。
    public static final Block PINE_COLADA = new CocktailBlock();
    public static final Block GIN_TONIC = new CocktailBlock();
    public static final Block HIGHBALL = new CocktailBlock();

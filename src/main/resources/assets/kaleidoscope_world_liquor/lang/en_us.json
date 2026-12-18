@@ -225,5 +225,9 @@
   "tag.kaleidoscope_tavern.cocktail_ingredient_red": "Red Cocktail Ingredient",
   "tag.kaleidoscope_tavern.cocktail_ingredient_white": "White Cocktail Ingredient",
   "tag.kaleidoscope_tavern.cocktail_ingredient_yellow": "Yellow Cocktail Ingredient",
-  "emi.category.kaleidoscope_world_liquor.freezer": "Freezer"
+  "emi.category.kaleidoscope_world_liquor.freezer": "Freezer",
+  "advancements.kaleidoscope_world_liquor.rusty_lake.title": "Rusty Lake",
+  "advancements.kaleidoscope_world_liquor.rusty_lake.description": "Obtain a Glass of Shrimp Cocktail",
+  "advancements.kaleidoscope_world_liquor.cheers.title": "Cheers~",
+  "advancements.kaleidoscope_world_liquor.cheers.description": "Obtain a Glass of Highball"
 }
