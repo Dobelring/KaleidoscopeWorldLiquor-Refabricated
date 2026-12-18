@@ -24,21 +24,21 @@
 
 ## Compat
 - **RRV** supports freezer recipes.
-- **JEI** integration is compile-only. MezzConfig 0.7.3 and 0.7.4 require Minecraft 26.4 and prevent startup on 26.4.1-rc-3.
+- **JEI** integration is compile-only. MezzConfig 0.7.3 and 0.7.4 require Minecraft 26.4.
 - **Jade**: shows the freezer's remaining time.
 - **SMC (星喵工艺)**: Iced Tea (劲凉冰红茶) brew block + item.
 - **Kaleidoscope Twilight (孤独摇滚联动)**: Pochi Pudding (波奇布丁), Kita Stuffed Crisp (喜多夹心脆), Liangshan Ice Cone (凉山冰锥), Magic Crispy Corner (妙脆角) — obtainable via the freezer, plus 6 contributor dolls.
 - **Kaleidoscope Doll (森罗物语：玩偶)**: 6 contributor dolls (doll_0 ~ doll_5) with author tooltips, craftable from pink wool in a stonecutter; feed them Pochi Pudding for a surprise.
 
 ## Build
-The `26.4.1-fabric` branch targets Minecraft 26.x. It currently builds against **26.4.1-rc-3** with JDK 26 and emits Java 25 bytecode.
+The `26.4.1-fabric` branch targets Minecraft 26.x. It currently builds against **26.4.1** with JDK 26 and emits Java 25 bytecode.
 
 Build the matching Tavern revision first. Run these commands from the World Liquor checkout in Bash. If the sibling checkout already exists at this revision, skip the two Git commands.
 
 ```bash
 tavern=../KaleidoscopeTavern-Refabricated-26.4.1-fabric
 git clone --branch 26.4.1-fabric https://github.com/NightEpiphany/KaleidoscopeTavern-Refabricated.git "$tavern"
-git -C "$tavern" checkout 05739de8da561fde2b86089ae1004a1c1b472a1c
+git -C "$tavern" checkout e0ec2353f2a2d83f2d3af0b820943fa91fe9ff66
 bash "$tavern/gradlew" -p "$tavern" jar
 bash gradlew build
 ```

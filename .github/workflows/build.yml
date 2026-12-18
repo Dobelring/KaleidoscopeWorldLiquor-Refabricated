@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: NightEpiphany/KaleidoscopeTavern-Refabricated
-          ref: 05739de8da561fde2b86089ae1004a1c1b472a1c
+          ref: e0ec2353f2a2d83f2d3af0b820943fa91fe9ff66
           path: tavern
           persist-credentials: false
 
