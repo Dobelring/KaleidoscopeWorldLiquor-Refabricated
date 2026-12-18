@@ -3,7 +3,7 @@
   "ingredients": [
     "#kaleidoscope_tavern:cocktail_ingredient_red",
     "#kaleidoscope_tavern:cocktail_ingredient_red",
-    "#kaleidoscope_tavern:cocktail_ingredient_yellow"
+    "#kaleidoscope_tavern:cocktail_ingredient_pink"
   ],
   "result": {
     "id": "kaleidoscope_world_liquor:shrimp_cocktail"

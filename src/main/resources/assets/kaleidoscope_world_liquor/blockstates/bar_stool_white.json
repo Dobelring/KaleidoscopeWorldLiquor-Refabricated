@@ -1,8 +1,34 @@
 {
   "variants": {
-    "facing=north": { "model": "kaleidoscope_world_liquor:block/bar/stool/bar_stool_white", "y": 0 },
-    "facing=east": { "model": "kaleidoscope_world_liquor:block/bar/stool/bar_stool_white", "y": 90 },
-    "facing=south": { "model": "kaleidoscope_world_liquor:block/bar/stool/bar_stool_white", "y": 180 },
-    "facing=west": { "model": "kaleidoscope_world_liquor:block/bar/stool/bar_stool_white", "y": 270 }
+    "facing=east,waterlogged=false": {
+      "model": "kaleidoscope_world_liquor:block/bar/stool/bar_stool_white",
+      "y": 90
+    },
+    "facing=east,waterlogged=true": {
+      "model": "kaleidoscope_world_liquor:block/bar/stool/bar_stool_white",
+      "y": 90
+    },
+    "facing=north,waterlogged=false": {
+      "model": "kaleidoscope_world_liquor:block/bar/stool/bar_stool_white"
+    },
+    "facing=north,waterlogged=true": {
+      "model": "kaleidoscope_world_liquor:block/bar/stool/bar_stool_white"
+    },
+    "facing=south,waterlogged=false": {
+      "model": "kaleidoscope_world_liquor:block/bar/stool/bar_stool_white",
+      "y": 180
+    },
+    "facing=south,waterlogged=true": {
+      "model": "kaleidoscope_world_liquor:block/bar/stool/bar_stool_white",
+      "y": 180
+    },
+    "facing=west,waterlogged=false": {
+      "model": "kaleidoscope_world_liquor:block/bar/stool/bar_stool_white",
+      "y": 270
+    },
+    "facing=west,waterlogged=true": {
+      "model": "kaleidoscope_world_liquor:block/bar/stool/bar_stool_white",
+      "y": 270
+    }
   }
 }

@@ -201,5 +201,9 @@
     "block.kaleidoscope_world_liquor.bamboo_glass_bar_cabinet": "竹のガラス張りバーキャビネット",
     "block.kaleidoscope_world_liquor.crimson_glass_bar_cabinet": "真紅のガラス張りバーキャビネット",
     "block.kaleidoscope_world_liquor.warped_glass_bar_cabinet": "歪んだガラス張りバーキャビネット",
-    "block.kaleidoscope_world_liquor.pale_oak_glass_bar_cabinet": "白い樫のガラス張りバーキャビネット"
+    "block.kaleidoscope_world_liquor.pale_oak_glass_bar_cabinet": "白い樫のガラス張りバーキャビネット",
+  "advancements.kaleidoscope_world_liquor.rusty_lake.title": "Rusty Lake",
+  "advancements.kaleidoscope_world_liquor.rusty_lake.description": "エビカクテルを1杯入手する",
+  "advancements.kaleidoscope_world_liquor.cheers.title": "乾杯～",
+  "advancements.kaleidoscope_world_liquor.cheers.description": "ハイボールを1杯入手する"
 }

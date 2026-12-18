@@ -66,7 +66,7 @@ public final class InstantEffects {
         private static final int LEVELS_PER_AMPLIFIER = 3;
 
         public LevelBoostEffect(int color) {
-            super(MobEffectCategory.HARMFUL, color);
+            super(MobEffectCategory.BENEFICIAL, color);
         }
 
         @Override

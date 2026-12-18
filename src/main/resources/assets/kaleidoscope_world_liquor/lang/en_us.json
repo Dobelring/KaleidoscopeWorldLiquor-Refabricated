@@ -286,5 +286,9 @@
   "block.kaleidoscope_world_liquor.doll_4": "Chen",
   "block.kaleidoscope_world_liquor.doll_5": "Little Rabbit Obedient",
   "advancements.kaleidoscope_world_liquor.collect_all_liquor.title": "Global Collection",
-  "advancements.kaleidoscope_world_liquor.collect_all_liquor.description": "Collect all liquors"
+  "advancements.kaleidoscope_world_liquor.collect_all_liquor.description": "Collect all liquors",
+  "advancements.kaleidoscope_world_liquor.rusty_lake.title": "Rusty Lake",
+  "advancements.kaleidoscope_world_liquor.rusty_lake.description": "Obtain a Glass of Shrimp Cocktail",
+  "advancements.kaleidoscope_world_liquor.cheers.title": "Cheers~",
+  "advancements.kaleidoscope_world_liquor.cheers.description": "Obtain a Glass of Highball"
 }
