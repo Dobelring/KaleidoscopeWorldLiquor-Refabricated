@@ -57,7 +57,6 @@ public class ModCreativeModeTabs {
         accept(output, LIQUOR_ITEMS, (ItemLike) ModItems.AROUND_THE_WORLD);
         accept(output, LIQUOR_ITEMS, (ItemLike) ModItems.HIGHBALL);
         accept(output, LIQUOR_ITEMS, (ItemLike) ModItems.LONG_ISLAND_ICED_TEA);
-        accept(output, LIQUOR_ITEMS, (ItemLike) ModItems.PINE_COLADA);
         accept(output, LIQUOR_ITEMS, (ItemLike) ModItems.GIN_TONIC);
         accept(output, LIQUOR_ITEMS, (ItemLike) ModBlocks.FREEZER);
         if (!FabricLoader.getInstance().isModLoaded("kaleidoscope_twilight")) {

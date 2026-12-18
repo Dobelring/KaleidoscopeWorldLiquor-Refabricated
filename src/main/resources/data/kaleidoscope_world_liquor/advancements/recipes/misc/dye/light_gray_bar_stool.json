@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_bar_stool": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kaleidoscope_tavern:light_gray_bar_stool"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kaleidoscope_world_liquor:dye/light_gray_bar_stool"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_bar_stool",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kaleidoscope_world_liquor:dye/light_gray_bar_stool"
+    ]
+  },
+  "sends_telemetry_event": false
+}

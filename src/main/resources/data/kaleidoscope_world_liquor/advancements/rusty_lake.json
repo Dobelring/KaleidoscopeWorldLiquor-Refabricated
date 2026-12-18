@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "display": {
+    "title": {
+      "translate": "advancements.kaleidoscope_world_liquor.rusty_lake.title"
+    },
+    "description": {
+      "translate": "advancements.kaleidoscope_world_liquor.rusty_lake.description"
+    },
+    "icon": {
+      "item": "kaleidoscope_world_liquor:shrimp_cocktail"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "shrimp_cocktail": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": ["kaleidoscope_world_liquor:shrimp_cocktail"]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    ["shrimp_cocktail"]
+  ]
+}
