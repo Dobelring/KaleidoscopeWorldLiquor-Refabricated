@@ -1,7 +1,7 @@
 {
   "parent": "kaleidoscope_world_liquor:block/brew/base_cellar_cabinet_poplar/middle",
   "textures": {
-    "particle": "kaleidoscope_world_liquor:block/poplar_bar_cabinet_middle",
+    "particle": "minecraft:block/stripped_poplar_log",
     "texture": "kaleidoscope_world_liquor:block/poplar_bar_cabinet_middle"
   }
 }
