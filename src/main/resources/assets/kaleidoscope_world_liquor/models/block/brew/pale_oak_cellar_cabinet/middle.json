@@ -1,7 +1,7 @@
 {
   "parent": "kaleidoscope_world_liquor:block/brew/base_cellar_cabinet_pale_oak/middle",
   "textures": {
-    "particle": "kaleidoscope_world_liquor:block/pale_oak_bar_cabinet_middle",
+    "particle": "minecraft:block/stripped_pale_oak_log",
     "texture": "kaleidoscope_world_liquor:block/pale_oak_bar_cabinet_middle"
   }
 }
