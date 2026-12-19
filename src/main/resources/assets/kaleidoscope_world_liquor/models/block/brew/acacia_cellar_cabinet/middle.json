@@ -1,7 +1,7 @@
 {
   "parent": "kaleidoscope_world_liquor:block/brew/base_cellar_cabinet_acacia/middle",
   "textures": {
-    "particle": "kaleidoscope_world_liquor:block/acacia_bar_cabinet_middle",
+    "particle": "minecraft:block/stripped_acacia_log",
     "texture": "kaleidoscope_world_liquor:block/acacia_bar_cabinet_middle"
   }
 }
