@@ -1,7 +1,7 @@
 {
   "parent": "kaleidoscope_world_liquor:block/brew/base_glass_bar_cabinet/middle",
   "textures": {
-    "particle": "kaleidoscope_world_liquor:block/mangrove_bar_cabinet_middle",
+    "particle": "minecraft:block/stripped_mangrove_log",
     "texture": "kaleidoscope_world_liquor:block/mangrove_bar_cabinet_middle"
   }
 }

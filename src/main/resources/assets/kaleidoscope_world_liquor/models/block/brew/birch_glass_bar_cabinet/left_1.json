@@ -1,7 +1,7 @@
 {
   "parent": "kaleidoscope_world_liquor:block/brew/base_glass_bar_cabinet/left_1",
   "textures": {
-    "particle": "kaleidoscope_world_liquor:block/birch_bar_cabinet_left",
+    "particle": "minecraft:block/stripped_birch_log",
     "texture": "kaleidoscope_world_liquor:block/birch_bar_cabinet_left"
   }
 }
