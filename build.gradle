@@ -72,8 +72,8 @@ dependencies {
 	// 入口点按 isModLoaded("create") 守卫，未装 Create 时相关类不会被加载。
 	compileOnly "maven.modrinth:create-fly:${project.create_version}"
 
-	// JEI 的 MezzConfig 0.7.3 / 0.7.4 依赖仅接受 26.4，开发运行时不加载。
-	compileOnly "mezz.jei:jei-${project.jei_version}"
+	implementation "mezz.jei:jei-${project.jei_version}"
+	runtimeOnly "maven.modrinth:7tEfOcA7:eIOqHf2u" // MezzConfig 0.7.5
 	// Jade
 	implementation "maven.modrinth:jade:${project.jade_version}"
 	// MixinExtras（@ModifyExpressionValue 等，@Expression 需 >=0.5.0-beta.1）
