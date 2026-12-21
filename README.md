@@ -11,7 +11,7 @@
 ## Overview
 ![Minecraft](https://img.shields.io/badge/Minecraft-Java%20Edition-brightgreen)
 ![Fabric](https://img.shields.io/badge/Fabric-1.20.1%20%7C%201.21.1%20%7C%201.21.11%20%7C%2026.x-orange)
-![License](https://img.shields.io/badge/License-MIT_+_CC_BY--NC--ND_4.0-lightgrey)
+[![License](https://img.shields.io/badge/License-ARR-lightgrey)](LICENSE)
 
 ## Content
 - **52 real-world liquors & cocktails**: Bombay Sapphire Gin (孟买蓝宝石金酒), Jack Daniel's (杰克丹尼), Smirnoff Red Vodka (斯米诺红牌伏特加), Absolut Vodka (绝对伏特加), Piña Colada, Moutai (飞天茅台), Bacardí Carta Blanca (百加得白朗姆), Spirytus 96 (生命之水96), SKYY Vodka (深蓝伏特加), Johnnie Walker (尊尼获加), Lafite 1982 (拉菲1982), Strongbow (诗庄堡), Dassai (獺祭), Kvass (格瓦斯), Bamboo Leaf Green (竹叶青), and cocktails such as Around the World (环游世界), Long Island Iced Tea (长岛冰茶), Piña Colada (椰林飘香), Gin Tonic (金汤力), Jerk (渣男), Shrimp Cocktail (鲜虾鸡尾酒), and more.
@@ -41,6 +41,6 @@ Dependency jars (Kaleidoscope Tavern, Kaleidoscope Doll) are committed under `li
 The artifact is produced in `build/libs/`.
 
 ## License
-This project is a **Fabric port** of the original Kaleidoscope World Liquor (森罗酒馆：世界名酒). Code is licensed under **MIT**, assets under **CC BY-NC-ND 4.0** — see [LICENSE-CODE](LICENSE-CODE) and [LICENSE-ASSETS](LICENSE-ASSETS).
+This project is a **Fabric port** of the original Kaleidoscope World Liquor (森罗酒馆：世界名酒). All rights reserved (ARR) for both source code and assets. See [LICENSE](LICENSE).
 
 Original mod by [白馒头 (BmtUltra)](https://github.com/BmtUltra), [辰笺渡月 (chenjdy / ChenjdyUltra)](https://github.com/ChenjdyUltra), [白帆小喵L (bf_meow)](https://space.bilibili.com/492836494). Fabric port by [Dobelring](https://github.com/Dobelring).
