@@ -16,10 +16,7 @@
     "homepage": "https://github.com/Dobelring/KaleidoscopeWorldLiquor-Refabricated",
     "sources": "https://github.com/Dobelring/KaleidoscopeWorldLiquor-Refabricated"
   },
-  "license": [
-    "MIT",
-    "CC-BY-NC-ND-4.0"
-  ],
+  "license": "All Rights Reserved",
   "environment": "*",
   "accessWidener": "kaleidoscope_world_liquor.accesswidener",
   "entrypoints": {
