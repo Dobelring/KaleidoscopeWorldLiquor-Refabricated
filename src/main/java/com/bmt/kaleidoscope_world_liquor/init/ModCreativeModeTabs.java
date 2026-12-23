@@ -74,7 +74,9 @@ public final class ModCreativeModeTabs {
             output.accept(KTItems.MAGIC_CRISPY_CORNER);
         }
         // smc 冰红茶照 1.20.1/1.21.1：创造栏给最高品质（否则无 tooltip 品质/buff、喝了无效果）
-        output.accept(com.github.ysbbbbbb.kaleidoscopetavern.item.BottleBlockItem.getMaxLevelDrink(SMCItems.SMC_ICE_TEA_ITEM));
+        if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("smc")) {
+            output.accept(com.github.ysbbbbbb.kaleidoscopetavern.item.BottleBlockItem.getMaxLevelDrink(SMCItems.SMC_ICE_TEA_ITEM));
+        }
     }
 
     private static void furniture(CreativeModeTab.Output output) {

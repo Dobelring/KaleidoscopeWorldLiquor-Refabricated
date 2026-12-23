@@ -15,17 +15,17 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * 冰柜配方序列化器。JSON 字段与 1.20.1 完全兼容：
+ * 冰柜配方序列化器。JSON 字段：
  * type/fluid/fluid_amount/ingredients/result/craft_time/texture/extract_condition。
  */
 public class FreezerRecipeSerializer implements RecipeSerializer<FreezerRecipe> {
     public static final MapCodec<FreezerRecipe> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     Identifier.CODEC.fieldOf("fluid").forGetter(FreezerRecipe::fluid),
-                    Codec.INT.optionalFieldOf("fluid_amount", 1000).forGetter(FreezerRecipe::fluidAmount),
-                    Ingredient.CODEC.listOf().optionalFieldOf("ingredients", List.of()).forGetter(FreezerRecipe::ingredients),
+                    Codec.intRange(1, 1000).optionalFieldOf("fluid_amount", 1000).forGetter(FreezerRecipe::fluidAmount),
+                    Ingredient.CODEC.listOf(0, FreezerRecipe.MAX_INGREDIENTS).optionalFieldOf("ingredients", List.of()).forGetter(FreezerRecipe::ingredients),
                     ItemStack.CODEC.fieldOf("result").forGetter(FreezerRecipe::result),
-                    Codec.INT.optionalFieldOf("craft_time", 200).forGetter(FreezerRecipe::craftTime),
+                    Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("craft_time", 200).forGetter(FreezerRecipe::craftTime),
                     Identifier.CODEC.fieldOf("texture").forGetter(FreezerRecipe::resultTexture),
                     Ingredient.CODEC.optionalFieldOf("extract_condition").forGetter(FreezerRecipe::extractIngredient)
             ).apply(instance, FreezerRecipe::new)
@@ -34,7 +34,7 @@ public class FreezerRecipeSerializer implements RecipeSerializer<FreezerRecipe> 
     public static final StreamCodec<RegistryFriendlyByteBuf, FreezerRecipe> STREAM_CODEC = StreamCodec.composite(
             Identifier.STREAM_CODEC, FreezerRecipe::fluid,
             ByteBufCodecs.VAR_INT, FreezerRecipe::fluidAmount,
-            Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()), FreezerRecipe::ingredients,
+            Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list(FreezerRecipe.MAX_INGREDIENTS)), FreezerRecipe::ingredients,
             ItemStack.STREAM_CODEC, FreezerRecipe::result,
             ByteBufCodecs.VAR_INT, FreezerRecipe::craftTime,
             Identifier.STREAM_CODEC, FreezerRecipe::resultTexture,

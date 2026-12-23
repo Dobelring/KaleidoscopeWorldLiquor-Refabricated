@@ -5,7 +5,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -68,6 +67,10 @@ public final class BrewCommands {
         }
         if (!barrel.isBrewing()) {
             source.sendFailure(Component.translatable("message.kaleidoscope_world_liquor.brew_accelerator.not_brewing"));
+            return 0;
+        }
+        if (barrel.isMaxBrewLevel()) {
+            source.sendFailure(Component.translatable("message.kaleidoscope_world_liquor.brew_accelerator.max_level"));
             return 0;
         }
         while (!barrel.isMaxBrewLevel()) {

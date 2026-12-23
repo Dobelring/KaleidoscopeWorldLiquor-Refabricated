@@ -92,11 +92,20 @@ public class WallRecordBlock extends Block implements EntityBlock {
     }
 
     @Override
+    protected @NotNull ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader level, BlockPos pos,
+                                                    BlockState state, boolean includeData) {
+        if (level.getBlockEntity(pos) instanceof WallRecordBlockEntity be && !be.getRecord().isEmpty()) {
+            return be.getRecord().copyWithCount(1);
+        }
+        return super.getCloneItemStack(level, pos, state, includeData);
+    }
+
+    @Override
     protected @NotNull List<ItemStack> getDrops(@NotNull BlockState state, @NotNull net.minecraft.world.level.storage.loot.LootParams.Builder params) {
         List<ItemStack> drops = super.getDrops(state, params);
         if (params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY) instanceof WallRecordBlockEntity be
                 && !be.getRecord().isEmpty()) {
-            drops.add(be.getRecord().split(1));
+            drops.add(be.getRecord().copyWithCount(1));
         }
         return drops;
     }

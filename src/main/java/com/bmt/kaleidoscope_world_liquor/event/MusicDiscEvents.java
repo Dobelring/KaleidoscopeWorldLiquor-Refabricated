@@ -1,14 +1,11 @@
 package com.bmt.kaleidoscope_world_liquor.event;
 
-import com.bmt.kaleidoscope_world_liquor.KaleidoscopeWorldLiquor;
 import com.bmt.kaleidoscope_world_liquor.init.ModBlocks;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
-import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -19,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxPlayable;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -59,7 +55,7 @@ public final class MusicDiscEvents {
         VANILLA_RECORD_MAP.put(Identifier.withDefaultNamespace("music_disc_relic"), 15);
 
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
-            if (!player.isCrouching() || hand != InteractionHand.MAIN_HAND) {
+            if (player.isSpectator() || !player.isCrouching() || hand != InteractionHand.MAIN_HAND) {
                 return InteractionResult.PASS;
             }
             ItemStack stack = player.getItemInHand(hand);
@@ -74,14 +70,25 @@ public final class MusicDiscEvents {
                 if (state != null) {
                     BlockPos placePos = context.getClickedPos();
                     if (state.canSurvive(level, placePos) && level.getBlockState(placePos).canBeReplaced()) {
+                        if (!level.mayInteract(player, placePos) || !player.mayUseItemAt(placePos, hitResult.getDirection(), stack)
+                                || !level.getWorldBorder().isWithinBounds(placePos) || level.isOutsideBuildHeight(placePos)) {
+                            return InteractionResult.FAIL;
+                        }
+                        if (level.isClientSide()) {
+                            return InteractionResult.SUCCESS;
+                        }
                         Identifier recordId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
                         int modelIndex = VANILLA_RECORD_MAP.getOrDefault(recordId,
                                 RANDOM_MODEL_START_INDEX + RANDOM.nextInt(RANDOM_MODEL_COUNT));
                         BlockState withIndex = state.setValue(com.bmt.kaleidoscope_world_liquor.block.WallRecordBlock.MODEL_INDEX, modelIndex);
-                        level.setBlock(placePos, withIndex, 3);
+                        if (!level.setBlock(placePos, withIndex, 3)) {
+                            return InteractionResult.FAIL;
+                        }
                         // BE 记录唱片物品
                         if (level.getBlockEntity(placePos) instanceof com.bmt.kaleidoscope_world_liquor.blockentity.WallRecordBlockEntity be) {
                             be.setRecord(stack.copyWithCount(1));
+                        } else {
+                            return InteractionResult.FAIL;
                         }
                         level.playSound(null, placePos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
                         if (!player.isCreative()) {
@@ -100,9 +107,11 @@ public final class MusicDiscEvents {
 
     private static InteractionResult onRightClickInsertRecord(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
         ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide() || hand != InteractionHand.MAIN_HAND
+        if (level.isClientSide() || player.isSpectator()
+                || !level.mayInteract(player, hitResult.getBlockPos())
                 || !stack.is(com.bmt.kaleidoscope_world_liquor.init.ModItems.CUSTOM_RECORD)
-                || !(level.getBlockState(hitResult.getBlockPos()).getBlock() instanceof net.minecraft.world.level.block.JukeboxBlock)) {
+                || !(level.getBlockState(hitResult.getBlockPos()).getBlock() instanceof net.minecraft.world.level.block.JukeboxBlock)
+                || level.getBlockState(hitResult.getBlockPos()).getValue(net.minecraft.world.level.block.JukeboxBlock.HAS_RECORD)) {
             return InteractionResult.PASS;
         }
         var song = level.random.nextBoolean()

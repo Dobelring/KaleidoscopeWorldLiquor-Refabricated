@@ -7,12 +7,13 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
+import com.bmt.kaleidoscope_world_liquor.compat.FreezerDisplayItems;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorageUtil;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -192,7 +193,7 @@ public class FreezerBlock extends BaseEntityBlock {
                 return InteractionResult.CONSUME;
             }
             if (!held.isEmpty()) {
-                boolean tankEmpty = be.tank.isResourceBlank() || be.tank.getFluidAmountMb() == 0;
+                boolean tankEmpty = be.tank.getFluidAmountTransfer() == 0;
                 // 牛奶桶特判（1.20.1 同款：牛奶在 1.21.11 不是注册流体，必须先于通用分支）
                 if (held.is(Items.MILK_BUCKET) && tankEmpty) {
                     be.tank.fill(FluidVariant.of(MilkFluid.STILL), FluidConstants.BUCKET,
@@ -202,6 +203,9 @@ public class FreezerBlock extends BaseEntityBlock {
                     return InteractionResult.CONSUME;
                 }
                 // 通用流体桶（水/岩浆/酒馆果汁桶等）：BucketItem.getContent 反查
+                if (held.is(Items.MILK_BUCKET) || held.getItem() instanceof net.minecraft.world.item.MobBucketItem) {
+                    return InteractionResult.CONSUME;
+                }
                 if (held.getItem() instanceof BucketItem bucket) {
                     Fluid content = bucket.getContent();
                     if (content != Fluids.EMPTY && tankEmpty) {
@@ -211,9 +215,9 @@ public class FreezerBlock extends BaseEntityBlock {
                         level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
                         return InteractionResult.CONSUME;
                     }
-                    if (content == Fluids.EMPTY && !be.tank.isResourceBlank() && be.tank.getFluidAmountMb() >= 1000) {
+                    if (held.is(Items.BUCKET) && !be.tank.isResourceBlank() && be.tank.getFluidAmountMb() >= 1000) {
                         // 空桶抽取：抽走 1000mB，得到对应满桶
-                        ItemStack fullBucket = findBucketFor(be.tank.getFluidVariant());
+                        ItemStack fullBucket = FreezerDisplayItems.findBucketFor(be.tank.getFluidVariant().getFluid());
                         if (!fullBucket.isEmpty()) {
                             be.tank.drain(FluidConstants.BUCKET,
                                     com.github.ysbbbbbb.kaleidoscopetavern.util.fluids.CustomFluidTank.FluidAction.EXECUTE);
@@ -227,13 +231,21 @@ public class FreezerBlock extends BaseEntityBlock {
                             return InteractionResult.CONSUME;
                         }
                     }
-                    // tank 非空且不是空桶动作 → 桶作为物品进输入槽（不混合）
+                    return InteractionResult.CONSUME;
                 }
-                be.insertItem(held, player);
+                if (ContainerItemContext.forPlayerInteraction(player, hand).find(FluidStorage.ITEM) != null) {
+                    FluidStorageUtil.interactWithFluidStorage(be.tank, player, hand);
+                    return InteractionResult.CONSUME;
+                }
+                if (!be.insertItem(held)) {
+                    return InteractionResult.CONSUME;
+                }
                 level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8F, 1.1F);
                 return InteractionResult.CONSUME;
             }
-            be.extractItem(player);
+            if (!be.extractItem(player)) {
+                return InteractionResult.CONSUME;
+            }
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.8F, 1.1F);
             return InteractionResult.CONSUME;
         }
@@ -253,39 +265,6 @@ public class FreezerBlock extends BaseEntityBlock {
             ItemEntity drop = new ItemEntity(level, player.getX(), player.getY(), player.getZ(), bucket);
             level.addFreshEntity(drop);
         }
-    }
-
-    /** 按流体反查满桶物品：牛奶/水/岩浆特判，其余全注册表扫 BucketItem.getContent
-     *  并排除生物桶（MobBucketItem extends BucketItem，getContent 返回的是水） */
-    private ItemStack findBucketFor(FluidVariant variant) {
-        Fluid fluid = variant.getFluid();
-        if (fluid == MilkFluid.STILL) {
-            return new ItemStack(Items.MILK_BUCKET);
-        }
-        if (fluid == Fluids.WATER) {
-            return new ItemStack(Items.WATER_BUCKET);
-        }
-        if (fluid == Fluids.LAVA) {
-            return new ItemStack(Items.LAVA_BUCKET);
-        }
-        for (var entry : BuiltInRegistries.ITEM.entrySet()) {
-            if (entry.getValue() instanceof BucketItem bucket
-                    && !(entry.getValue() instanceof net.minecraft.world.item.MobBucketItem)
-                    && bucket.getContent() == fluid) {
-                return new ItemStack(entry.getValue());
-            }
-        }
-        return ItemStack.EMPTY;
-    }
-
-    @Override
-    protected void spawnAfterBreak(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, @NotNull ItemStack tool, boolean dropExperience) {
-        if (level.getBlockEntity(pos) instanceof FreezerBlockEntity be) {
-            for (int i = 0; i < 4; i++) {
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), be.inputInventory.getStackInSlot(i));
-            }
-        }
-        super.spawnAfterBreak(state, level, pos, tool, dropExperience);
     }
 
     @Override

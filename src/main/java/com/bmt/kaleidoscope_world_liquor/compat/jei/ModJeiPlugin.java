@@ -26,7 +26,7 @@ public class ModJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(ModItems.FREEZER, FreezerCategory.TYPE);
+        registration.addCraftingStation(FreezerCategory.TYPE, ModItems.FREEZER);
     }
 
     @Override

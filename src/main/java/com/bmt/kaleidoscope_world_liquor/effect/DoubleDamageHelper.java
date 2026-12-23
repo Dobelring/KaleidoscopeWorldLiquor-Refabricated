@@ -29,12 +29,14 @@ public final class DoubleDamageHelper {
         Level level = target.level();
         level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(),
                 SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 1.5F);
-        if (!(attacker instanceof Player)) {
+        if (attacker instanceof Player player) {
+            player.crit(target);
+        } else if (level instanceof ServerLevel server) {
             for (int i = 0; i < 5; i++) {
                 double x = target.getX() + RANDOM.nextDouble() * 2.0 - 1.0;
                 double y = target.getY() + target.getBbHeight() / 2.0F;
                 double z = target.getZ() + RANDOM.nextDouble() * 2.0 - 1.0;
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.CRIT, x, y, z, 0.0, -0.1, 0.0);
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, x, y, z, 1, 0, 0, 0, 0.1);
             }
         }
         return true;

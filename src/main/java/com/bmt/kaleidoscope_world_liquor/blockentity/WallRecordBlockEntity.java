@@ -25,6 +25,7 @@ public class WallRecordBlockEntity extends BaseBlockEntity {
 
     public void setRecord(ItemStack record) {
         this.record = record;
+        setChanged();
     }
 
     @Override

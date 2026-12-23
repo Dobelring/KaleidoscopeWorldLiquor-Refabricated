@@ -23,7 +23,7 @@ public class FreezerViewRecipe implements ReliableClientRecipe {
         this.id = id;
         fluid = BuiltInRegistries.FLUID.get(recipe.fluid()).map(holder -> {
             var bucket = FreezerDisplayItems.findBucketFor(holder.value());
-            return bucket.isEmpty() ? SlotContent.of(new FluidStack(holder.value(), recipe.fluidAmount()))
+            return bucket.isEmpty() || recipe.fluidAmount() != 1000 ? SlotContent.of(new FluidStack(holder.value(), recipe.fluidAmount()))
                     : SlotContent.of(bucket);
         }).orElseGet(SlotContent::of);
         items = recipe.ingredients().stream().filter(input -> !input.isEmpty()).map(SlotContent::of).toList();

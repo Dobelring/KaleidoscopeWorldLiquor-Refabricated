@@ -9,47 +9,56 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 
-import java.util.List;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 
-/**
- * 冥视（hostile_detection）：与 1.20.1 原版一致的客户端发光——
- * 每 tick 检测 37 格内的敌对生物，32 格内发光显示（IGlowingEntity）。
- * 原版无任何音效，不添加。
- */
+import java.util.HashSet;
+import java.util.Set;
+
 @Environment(EnvType.CLIENT)
 public final class HostileDetectionHandler {
-    private static final double RANGE_SQ = 1024.0;
+    private static final Set<Entity> highlighted = new HashSet<>();
 
     private HostileDetectionHandler() {
     }
 
     public static void register() {
-        ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
+        ClientTickEvents.END_CLIENT_TICK.register(HostileDetectionHandler::tick);
     }
 
-    private static void tick() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.isPaused()) {
+    private static void tick(Minecraft client) {
+        var player = client.player;
+        boolean hostile = player != null && player.hasEffect(ModEffects.HOSTILE_DETECTION);
+        boolean treasure = player != null && player.hasEffect(ModEffects.TREASURE_SENSE);
+        highlighted.removeIf(entity -> {
+            if (entity.level() == client.level && entity.isAlive()
+                    && (entity instanceof MinecartChest ? treasure : hostile)
+                    && player.distanceToSqr(entity) <= (entity instanceof MinecartChest ? 576 : 1024)) {
+                return false;
+            }
+            ((IGlowingEntity) entity).setModGlowing(false);
+            return true;
+        });
+        if (client.level == null || (!hostile && !treasure) || client.isPaused()) {
             return;
         }
-        boolean hasEffect = mc.player.hasEffect(ModEffects.HOSTILE_DETECTION);
-        List<Mob> mobs = mc.level.getEntitiesOfClass(Mob.class,
-                mc.player.getBoundingBox().inflate(37.0), mob -> mob.isAlive());
-        for (Mob mob : mobs) {
-            IGlowingEntity glowingMob = (IGlowingEntity) mob;
-            boolean isHostile = mob instanceof Enemy;
-            boolean shouldGlow = hasEffect && isHostile && mc.player.distanceToSqr(mob) <= RANGE_SQ;
-            if (glowingMob.isModGlowing() != shouldGlow) {
-                glowingMob.setGlowing(shouldGlow);
+        if (hostile) {
+            for (Mob mob : client.level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(32),
+                    mob -> mob instanceof Enemy && mob.isAlive() && player.distanceToSqr(mob) <= 1024)) {
+                highlight(mob);
             }
         }
-        if (!hasEffect) {
-            for (Mob mob : mobs) {
-                IGlowingEntity glowingMob = (IGlowingEntity) mob;
-                if (glowingMob.isModGlowing()) {
-                    glowingMob.setGlowing(false);
-                }
+        if (treasure) {
+            for (MinecartChest cart : client.level.getEntitiesOfClass(MinecartChest.class, player.getBoundingBox().inflate(24),
+                    cart -> cart.isAlive() && player.distanceToSqr(cart) <= 576)) {
+                highlight(cart);
             }
+        }
+    }
+
+    private static void highlight(Entity entity) {
+        if (highlighted.add(entity)) {
+            ((IGlowingEntity) entity).setModGlowing(true);
         }
     }
 }

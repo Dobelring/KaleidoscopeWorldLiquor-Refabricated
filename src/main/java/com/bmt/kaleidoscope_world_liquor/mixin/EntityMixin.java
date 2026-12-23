@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * 冥视发光状态追踪（IGlowingEntity）+ 反重力鼠标反转 + 反重力视线位置修正。
- * 1.21.11 的发光渲染直接走 setGlowingTag 即可（无需 1.20.1 的 setSharedFlag 组合）。
  */
 @Mixin(Entity.class)
 public abstract class EntityMixin implements IGlowingEntity {
@@ -27,42 +26,35 @@ public abstract class EntityMixin implements IGlowingEntity {
     @Shadow public abstract float getYRot();
     @Shadow public abstract float getXRot();
     @Shadow public abstract void turn(double yaw, double pitch);
-    @Shadow protected abstract boolean getSharedFlag(int flag);
-    @Shadow protected abstract void setSharedFlag(int flag, boolean value);
 
-    @Unique
-    private boolean kaleidoscope_world_liquor$modGlowing = false;
-    @Unique
-    private boolean kaleidoscope_world_liquor$originalGlowing = false;
+    @Unique private boolean kwl$glowing;
 
     @Override
     public void setGlowing(boolean glowing) {
-        if (glowing) {
-            this.kaleidoscope_world_liquor$originalGlowing = this.getSharedFlag(6);
-            this.kaleidoscope_world_liquor$modGlowing = true;
-            ((Entity) (Object) this).setGlowingTag(true);
-            this.setSharedFlag(6, true);
-        } else {
-            this.kaleidoscope_world_liquor$modGlowing = false;
-            ((Entity) (Object) this).setGlowingTag(this.kaleidoscope_world_liquor$originalGlowing);
-            this.setSharedFlag(6, this.kaleidoscope_world_liquor$originalGlowing);
-        }
+        kwl$glowing = glowing;
     }
 
     @Override
     public boolean isModGlowing() {
-        return this.kaleidoscope_world_liquor$modGlowing;
+        return kwl$glowing;
     }
 
     @Override
-    public void setModGlowing(boolean modGlowing) {
-        this.kaleidoscope_world_liquor$modGlowing = modGlowing;
+    public void setModGlowing(boolean glowing) {
+        kwl$glowing = glowing;
     }
 
-    @Inject(method = "setGlowingTag", at = @At("HEAD"))
-    private void kwl$trackOriginalGlowing(boolean glowing, CallbackInfo ci) {
-        if (!this.kaleidoscope_world_liquor$modGlowing) {
-            this.kaleidoscope_world_liquor$originalGlowing = glowing;
+    @Inject(method = "isCurrentlyGlowing", at = @At("HEAD"), cancellable = true)
+    private void kwl$glow(CallbackInfoReturnable<Boolean> cir) {
+        if (kwl$glowing) {
+            cir.setReturnValue(true);
+        }
+    }
+
+    @Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true)
+    private void kwl$minecartColor(CallbackInfoReturnable<Integer> cir) {
+        if (kwl$glowing && (Object) this instanceof net.minecraft.world.entity.vehicle.minecart.MinecartChest) {
+            cir.setReturnValue(0xFFAA00);
         }
     }
 
@@ -92,5 +84,10 @@ public abstract class EntityMixin implements IGlowingEntity {
             double offset = bbHeight - 2.0 * eyeHeight;
             cir.setReturnValue(new Vec3(original.x, original.y + offset, original.z));
         }
+    }
+
+    @Inject(method = "spawnAtLocation(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At("RETURN"))
+    private void kwl$deathDrop(CallbackInfoReturnable<net.minecraft.world.entity.item.ItemEntity> cir) {
+        com.bmt.kaleidoscope_world_liquor.event.DeathDrops.record((Entity) (Object) this, cir.getReturnValue());
     }
 }

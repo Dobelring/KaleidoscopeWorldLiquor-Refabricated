@@ -24,7 +24,7 @@ public final class MultiJumpHandler {
             return;
         }
         int maxJumps = effect.getAmplifier() + 1;
-        if (player.onGround() || player.isInWater()) {
+        if (player.onGround() || player.onClimbable()) {
             this.jumpCount = maxJumps;
         }
 
@@ -45,13 +45,16 @@ public final class MultiJumpHandler {
     }
 
     private boolean wearingUsableElytra(LocalPlayer player) {
-        return player.isFallFlying();
+        var slot = net.minecraft.world.entity.EquipmentSlot.CHEST;
+        var chest = player.getItemBySlot(slot);
+        return player.isFallFlying() || (chest.is(net.minecraft.world.item.Items.ELYTRA)
+                && net.minecraft.world.entity.LivingEntity.canGlideUsing(chest, slot));
     }
 
     private boolean canJump(LocalPlayer player) {
         return !this.wearingUsableElytra(player)
                 && !player.isInWater()
                 && !player.isPassenger()
-                && !player.hasEffect(MobEffects.JUMP_BOOST);
+                && !player.hasEffect(MobEffects.LEVITATION);
     }
 }

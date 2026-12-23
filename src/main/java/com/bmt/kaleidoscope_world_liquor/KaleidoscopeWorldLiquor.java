@@ -4,7 +4,6 @@ import com.bmt.kaleidoscope_world_liquor.config.ModConfigs;
 import com.bmt.kaleidoscope_world_liquor.event.BrewCommands;
 import com.bmt.kaleidoscope_world_liquor.event.DollInteractionEvents;
 import com.bmt.kaleidoscope_world_liquor.event.EventHandlers;
-import com.bmt.kaleidoscope_world_liquor.event.FreezerTapBehavior;
 import com.bmt.kaleidoscope_world_liquor.event.MiscEvents;
 import com.bmt.kaleidoscope_world_liquor.event.MusicDiscEvents;
 import com.bmt.kaleidoscope_world_liquor.init.ModBlocks;
@@ -40,8 +39,12 @@ public final class KaleidoscopeWorldLiquor implements ModInitializer {
         ModBlocks.registerDrinkBeSupportedBlocks();
         ModPaintings.register();
         ModEntities.register();
-        SMCItems.register();
-        KTItems.register();
+        if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("smc")) {
+            SMCItems.register();
+        }
+        if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("kaleidoscope_twilight")) {
+            KTItems.register();
+        }
         ModItems.register();
         ModBlockEntities.register();
         ModRecipes.register();
@@ -56,7 +59,6 @@ public final class KaleidoscopeWorldLiquor implements ModInitializer {
         MusicDiscEvents.register();
         MiscEvents.registerBrewAccelerator();
         BrewCommands.register();
-        FreezerTapBehavior.register();
         LOGGER.info("[Kaleidoscope World Liquor] initialized");
     }
 

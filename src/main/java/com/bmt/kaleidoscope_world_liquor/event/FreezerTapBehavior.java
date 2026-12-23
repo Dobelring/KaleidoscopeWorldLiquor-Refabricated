@@ -3,42 +3,34 @@ package com.bmt.kaleidoscope_world_liquor.event;
 import com.bmt.kaleidoscope_world_liquor.block.FreezerBlock;
 import com.bmt.kaleidoscope_world_liquor.blockentity.FreezerBlockEntity;
 import com.bmt.kaleidoscope_world_liquor.init.ModBlocks;
-import com.bmt.kaleidoscope_world_liquor.init.ModFluids;
 import com.github.ysbbbbbb.kaleidoscopetavern.api.blockentity.ITapBehavior;
-import com.github.ysbbbbbb.kaleidoscopetavern.game.tap.TapBehaviorManager;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
+import com.github.ysbbbbbb.kaleidoscopetavern.init.ModParticles;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * 龙头接冰柜：tavern 1.21.11 的 TapBehaviorManager 注册表让此联动无需 mixin
- * （1.20.1 是 TapBlockMixin @Redirect）。龙头朝向后方的水源/岩浆源 → 注入下方冰柜。
- */
 public final class FreezerTapBehavior implements ITapBehavior {
-
-    public static void register() {
-        TapBehaviorManager.register(ModBlocks.FREEZER, new FreezerTapBehavior());
-    }
+    public static final FreezerTapBehavior INSTANCE = new FreezerTapBehavior();
 
     private static boolean isWaterSource(BlockState sourceState) {
-        return sourceState.is(Blocks.WATER)
+        return sourceState.is(Blocks.WATER_CAULDRON)
                 || (sourceState.hasProperty(BlockStateProperties.WATERLOGGED)
                 && Boolean.TRUE.equals(sourceState.getValue(BlockStateProperties.WATERLOGGED)));
     }
 
     private static boolean isLavaSource(BlockState sourceState) {
-        return sourceState.is(Blocks.LAVA);
+        return sourceState.is(Blocks.LAVA_CAULDRON);
     }
 
     private static boolean isOpenFreezer(BlockState state) {
@@ -53,30 +45,34 @@ public final class FreezerTapBehavior implements ITapBehavior {
             return false;
         }
         BlockPos belowPos = tapPos.below();
-        if (level.getBlockEntity(belowPos) instanceof FreezerBlockEntity be
+        FluidVariant fluid = FluidVariant.of(isLavaSource(sourceState) ? Fluids.LAVA : Fluids.WATER);
+        return level.getBlockEntity(belowPos) instanceof FreezerBlockEntity be
                 && !be.isWorking() && !be.hasOutput()
-                && be.tank.getFluidAmountMb() < 1000
-                && (be.tank.isResourceBlank() || be.tank.getFluidVariant().getFluid() == (isLavaSource(sourceState) ? net.minecraft.world.level.material.Fluids.LAVA : net.minecraft.world.level.material.Fluids.WATER))) {
-            return true;
-        }
-        return false;
+                && be.tank.getFluidAmountTransfer() < FluidConstants.BUCKET
+                && (be.tank.isResourceBlank() || be.tank.getFluidVariant().equals(fluid));
     }
 
     @Override
     public @Nullable ParticleOptions onStartExtract(@NotNull Level level, @Nullable Player player, @NotNull BlockPos tapPos,
                                                     @NotNull BlockState tapState, @NotNull BlockState sourceState, @NotNull BlockState destinationState) {
-        return isLavaSource(sourceState) ? ParticleTypes.DRIPPING_LAVA : ParticleTypes.DRIPPING_WATER;
+        return isLavaSource(sourceState) ? ModParticles.LAVA_TAP_DRIP : ModParticles.WATER_TAP_DRIP;
     }
 
     @Override
     public void onEndExtract(@NotNull Level level, @NotNull BlockPos tapPos, @NotNull BlockState tapState,
                              @NotNull BlockState sourceState, @NotNull BlockState destinationState) {
+        if (!isMatch(level, null, tapPos, tapState, sourceState, destinationState)) {
+            return;
+        }
         BlockPos belowPos = tapPos.below();
         if (level.getBlockEntity(belowPos) instanceof FreezerBlockEntity be) {
             boolean lava = isLavaSource(sourceState);
-            be.tank.fill(FluidVariant.of(lava ? net.minecraft.world.level.material.Fluids.LAVA : net.minecraft.world.level.material.Fluids.WATER),
+            long filled = be.tank.fill(FluidVariant.of(lava ? Fluids.LAVA : Fluids.WATER),
                     FluidConstants.BUCKET, com.github.ysbbbbbb.kaleidoscopetavern.util.fluids.CustomFluidTank.FluidAction.EXECUTE);
-            level.playSound(null, belowPos, lava ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY,
+            if (filled == 0) {
+                return;
+            }
+            level.playSound(null, belowPos, lava ? SoundEvents.LAVA_POP : SoundEvents.AXOLOTL_SPLASH,
                     SoundSource.BLOCKS, 1.0F, 1.0F);
             ITapBehavior.sendParticles(level, tapPos);
             be.setChanged();

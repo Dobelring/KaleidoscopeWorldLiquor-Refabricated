@@ -1,6 +1,7 @@
 package com.bmt.kaleidoscope_world_liquor.effect;
 
-import com.bmt.kaleidoscope_world_liquor.KaleidoscopeWorldLiquor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -11,15 +12,12 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Random;
 
 /**
  * 全部 5 个带行为的自定义效果：
@@ -90,6 +88,35 @@ public final class InstantEffects {
 
     /** 回到重生点 */
     public static class RespawnEffect extends MobEffect {
+        private static final Direction[] SEARCH_ORDER = {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH};
+
+        private static boolean isSafe(ServerLevel level, BlockPos pos) {
+            var below = level.getBlockState(pos.below());
+            return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+                    && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()
+                    && (below.isSolid() || !below.getFluidState().isEmpty());
+        }
+
+        private static BlockPos findSafePosition(ServerLevel level, BlockPos center) {
+            if (isSafe(level, center)) {
+                return center;
+            }
+            for (int dy : new int[]{0, -1, -2, -3, 1, 2, 3}) {
+                for (int radius = 1; radius <= 3; radius++) {
+                    var candidate = center.offset(-radius, dy, -radius).mutable();
+                    for (Direction side : SEARCH_ORDER) {
+                        for (int step = 0; step < 2 * radius; step++) {
+                            if (isSafe(level, candidate)) {
+                                return candidate.immutable();
+                            }
+                            candidate.move(side);
+                        }
+                    }
+                }
+            }
+            return center;
+        }
+
         public RespawnEffect() {
             super(MobEffectCategory.NEUTRAL, 0x87CEEB);
         }
@@ -102,10 +129,15 @@ public final class InstantEffects {
         @Override
         public boolean applyEffectTick(@NotNull ServerLevel level, @NotNull LivingEntity entity, int amplifier) {
             if (entity instanceof ServerPlayer serverPlayer) {
-                net.minecraft.world.level.portal.TeleportTransition transition =
-                        serverPlayer.findRespawnPositionAndUseSpawnBlock(false, net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING);
-                ServerLevel targetLevel = transition.newLevel();
-                Vec3 pos = transition.position();
+                var config = serverPlayer.getRespawnConfig();
+                var spawn = config == null ? level.getRespawnData() : config.respawnData();
+                ServerLevel targetLevel = level.getServer().getLevel(spawn.dimension());
+                if (targetLevel == null) {
+                    serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.kaleidoscope_world_liquor.respawn.no_dimension"), true);
+                    return true;
+                }
+                Vec3 pos = Vec3.atBottomCenterOf(findSafePosition(targetLevel, spawn.pos()));
                 level.playSound(null, serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(),
                         SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
                 serverPlayer.teleportTo(targetLevel, pos.x, pos.y, pos.z, java.util.Set.of(), serverPlayer.getYRot(), serverPlayer.getXRot(), false);
@@ -162,7 +194,7 @@ public final class InstantEffects {
     /** 概率双倍伤害（纯标记；伤害翻倍由 DoubleDamageMixin 注入 actuallyHurt 实现） */
     public static class DoubleDamageEffect extends MobEffect {
         public DoubleDamageEffect() {
-            super(MobEffectCategory.BENEFICIAL, 0xFF3C00);
+            super(MobEffectCategory.BENEFICIAL, 0xFF4500);
         }
 
         @Override

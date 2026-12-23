@@ -7,6 +7,9 @@
     "minVersion": "0.5.4"
   },
   "mixins": [
+    "AnvilMenuMixin",
+    "TapBlockMixin",
+    "CombatMixin",
     "DoubleDamageMixin",
     "UseItemEventsMixin",
     "LivingEntityMixin",

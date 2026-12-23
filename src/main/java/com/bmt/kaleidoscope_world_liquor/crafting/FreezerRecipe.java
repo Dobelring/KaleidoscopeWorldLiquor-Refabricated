@@ -1,5 +1,6 @@
 package com.bmt.kaleidoscope_world_liquor.crafting;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +21,7 @@ import java.util.Optional;
  * 冰柜配方（record + MapCodec/StreamCodec，照 1.21.11 自定义配方范式；
  * 配方 id 由 RecipeHolder 携带，record 本体不存 id）。
  * 匹配语义与 1.20.1 一致：流体种类相同且量足够；ingredients 逐个匹配后
- * 输入槽必须全部用尽（允许空成分占位）。
+ * 每个非空槽提供一件原料。
  */
 public record FreezerRecipe(
         Identifier fluid,
@@ -29,39 +30,42 @@ public record FreezerRecipe(
         ItemStack result,
         int craftTime,
         Identifier resultTexture,
-        java.util.Optional<Ingredient> extractIngredient
+        Optional<Ingredient> extractIngredient
 ) implements Recipe<FreezerInput> {
 
     public static final int MAX_INGREDIENTS = 4;
+
+    public long transferAmount() {
+        return fluidAmount * FluidConstants.BUCKET / 1000;
+    }
 
     @Override
     public boolean matches(@NotNull FreezerInput input, @NotNull Level level) {
         if (!input.fluidMatches(fluid(), fluidAmount())) {
             return false;
         }
-        boolean[] used = new boolean[input.size()];
-        for (Ingredient ingredient : ingredients()) {
-            if (ingredient.isEmpty()) {
-                continue;
-            }
-            boolean matched = false;
-            for (int i = 0; i < input.size(); i++) {
-                if (!used[i] && ingredient.test(input.getItem(i))) {
-                    used[i] = true;
-                    matched = true;
-                    break;
+        return matchSlots(input, 0, 0);
+    }
+
+    // At most four slots. Backtrack if a tag consumed the only match for a later ingredient.
+    private boolean matchSlots(FreezerInput input, int index, int used) {
+        if (index == ingredients.size()) {
+            for (int slot = 0; slot < input.size(); slot++) {
+                if ((used & (1 << slot)) == 0 && !input.getItem(slot).isEmpty()) {
+                    return false;
                 }
             }
-            if (!matched) {
-                return false;
+            return true;
+        }
+        Ingredient ingredient = ingredients.get(index);
+        for (int slot = 0; slot < input.size(); slot++) {
+            int bit = 1 << slot;
+            if ((used & bit) == 0 && ingredient.test(input.getItem(slot))
+                    && matchSlots(input, index + 1, used | bit)) {
+                return true;
             }
         }
-        for (int i = 0; i < input.size(); i++) {
-            if (!input.getItem(i).isEmpty() && !used[i]) {
-                return false;
-            }
-        }
-        return true;
+        return false;
     }
 
     public boolean canExtract(ItemStack heldItem) {

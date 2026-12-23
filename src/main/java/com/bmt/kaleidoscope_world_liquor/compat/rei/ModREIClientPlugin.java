@@ -50,7 +50,7 @@ public final class ModREIClientPlugin implements REIClientPlugin {
             var inputs = new ArrayList<EntryIngredient>();
             BuiltInRegistries.FLUID.get(recipe.fluid()).ifPresent(fluid -> {
                 var bucket = FreezerDisplayItems.findBucketFor(fluid.value());
-                inputs.add(bucket.isEmpty() ? EntryIngredients.of(fluid.value(), recipe.fluidAmount() * 81L)
+                inputs.add(bucket.isEmpty() || recipe.fluidAmount() != 1000 ? EntryIngredients.of(fluid.value(), recipe.transferAmount())
                         : EntryIngredients.of(bucket));
             });
             recipe.ingredients().stream().filter(ingredient -> !ingredient.isEmpty())

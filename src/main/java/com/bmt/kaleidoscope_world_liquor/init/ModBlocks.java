@@ -1,6 +1,5 @@
 package com.bmt.kaleidoscope_world_liquor.init;
 
-import com.bmt.kaleidoscope_world_liquor.KaleidoscopeWorldLiquor;
 import com.bmt.kaleidoscope_world_liquor.block.BarCabinetBlock;
 import com.bmt.kaleidoscope_world_liquor.block.BarCellarCabinetBlock;
 import com.bmt.kaleidoscope_world_liquor.block.ChairBlock;
@@ -17,7 +16,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -139,7 +137,7 @@ public final class ModBlocks {
 
     // ========== 冰柜（BE 逻辑见 block/entity/FreezerBlockEntity） ==========
     public static final Block FREEZER = commonReg("freezer", FreezerBlock::new, BlockBehaviour.Properties.of()
-            .mapColor(MapColor.METAL)
+            .mapColor(MapColor.WATER)
             .sound(SoundType.METAL)
             .strength(5.0F, 1200.0F)
             .noOcclusion());
@@ -148,28 +146,23 @@ public final class ModBlocks {
     public static final Block WALL_RECORD = commonReg("wall_record", WallRecordBlock::new, BlockBehaviour.Properties.of()
             .noCollision()
             .instabreak()
-            .sound(SoundType.STONE)
-            .pushReaction(PushReaction.DESTROY));
+            .sound(SoundType.METAL));
 
     // ========== 25 酒柜/酒窖柜（noOcclusion 必须：贴面取光不能走整块遮挡，否则联排内侧发黑——1.20.1 同款） ==========
     // sound 按木种对齐原版木板/竹板（放置/打碎/踩踏/击打音效都来自 SoundType）：
     // 实测原版 jungle/acacia/mangrove/pale_oak 台阶 = WOOD，bamboo = BAMBOO_WOOD，crimson/warped = NETHER_WOOD。
+    private static BlockBehaviour.Properties cabinetProperties(SoundType sound) {
+        var properties = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+                .strength(2.0F, 3.0F).sound(sound).noOcclusion();
+        return sound == SoundType.NETHER_WOOD ? properties : properties.ignitedByLava();
+    }
+
     private static Block barCabinetReg(String name, SoundType sound) {
-        return commonReg(name, BarCabinetBlock::new, BlockBehaviour.Properties.of()
-                .mapColor(MapColor.WOOD)
-                .strength(2.0F, 3.0F)
-                .sound(sound)
-                .noOcclusion()
-                .ignitedByLava());
+        return commonReg(name, BarCabinetBlock::new, cabinetProperties(sound));
     }
 
     private static Block cellarCabinetReg(String name, SoundType sound) {
-        return commonReg(name, BarCellarCabinetBlock::new, BlockBehaviour.Properties.of()
-                .mapColor(MapColor.WOOD)
-                .strength(2.0F, 3.0F)
-                .sound(sound)
-                .noOcclusion()
-                .ignitedByLava());
+        return commonReg(name, BarCellarCabinetBlock::new, cabinetProperties(sound));
     }
 
     public static final Block OAK_BAR_CABINET = barCabinetReg("oak_bar_cabinet", SoundType.WOOD);
@@ -238,7 +231,7 @@ public final class ModBlocks {
      * 复用 tavern DrinkBlock 的方块必须登记进 tavern 的 DRINK_BE 类型：
      * 1.21.11 BE 构造器校验方块 ∈ 类型支持集，否则放置即崩
      * （'Invalid block entity kaleidoscope_tavern:drink'）。
-     * 共 18 方块：16 名酒 + cool_tea/sour_plum 两罐 + smc:ice_tea。
+     * 外部 smc 在场时由其管理冰红茶。
      */
     public static void registerDrinkBeSupportedBlocks() {
         var drinkBe = com.github.ysbbbbbb.kaleidoscopetavern.init.ModBlocks.DRINK_BE;
@@ -259,6 +252,8 @@ public final class ModBlocks {
         drinkBe.addSupportedBlock(BAMBOO_LEAF_GREEN_LIQUOR);
         drinkBe.addSupportedBlock(COOL_TEA);
         drinkBe.addSupportedBlock(SOUR_PLUM);
-        drinkBe.addSupportedBlock(com.bmt.kaleidoscope_world_liquor.init.smc.SMCItems.SMC_ICE_TEA_BLOCK);
+        if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("smc")) {
+            drinkBe.addSupportedBlock(com.bmt.kaleidoscope_world_liquor.init.smc.SMCItems.SMC_ICE_TEA_BLOCK);
+        }
     }
 }

@@ -13,7 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * 铁砧"臻酿"：右键酿造中的酒桶提升酿造等级（原版 BrewAcceleratorEventHandler）。
@@ -26,16 +25,16 @@ public final class MiscEvents {
     public static void registerBrewAccelerator() {
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
             Level level = world;
-            if (level.isClientSide() || hand != InteractionHand.MAIN_HAND) {
+            if (level.isClientSide() || player.isSpectator() || player instanceof net.fabricmc.fabric.api.entity.FakePlayer || hand != InteractionHand.MAIN_HAND) {
                 return InteractionResult.PASS;
             }
             ItemStack stack = player.getItemInHand(hand);
-            // 手持附魔书且含 brew_accelerator（附魔台出的书在 STORED_ENCHANTMENTS，
-            // 铁砧/指令给的物品附魔在 ENCHANTMENTS——两处都查）
-            ItemEnchantments enchantments = stack.get(DataComponents.ENCHANTMENTS);
+            if (!stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK)) {
+                return InteractionResult.PASS;
+            }
             ItemEnchantments stored = stack.get(DataComponents.STORED_ENCHANTMENTS);
             Identifier enchId = ModEnchantments.BREW_ACCELERATOR.identifier();
-            int enchantLevel = Math.max(findEnchLevel(enchantments, enchId), findEnchLevel(stored, enchId));
+            int enchantLevel = findEnchLevel(stored, enchId);
             if (enchantLevel <= 0) {
                 return InteractionResult.PASS;
             }

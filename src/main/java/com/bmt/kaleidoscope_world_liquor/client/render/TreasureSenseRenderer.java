@@ -1,6 +1,5 @@
 package com.bmt.kaleidoscope_world_liquor.client.render;
 
-import com.bmt.kaleidoscope_world_liquor.api.IGlowingEntity;
 import com.bmt.kaleidoscope_world_liquor.init.ModEffects;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
@@ -16,20 +15,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.TrappedChestBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.scores.PlayerTeam;
-import net.minecraft.world.scores.Team;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
@@ -44,7 +39,6 @@ import java.util.OptionalInt;
 /**
  * 宝藏感知（treasure_sense）。
  * 每 1s 扫描 2 chunk（24 格）内的箱子/陷阱箱/木桶，主通道末尾画穿墙线框；
- * 24 格内的运输矿车加入 GOLD 发光队伍（1.20.1 原版 kaleidoscope_gold_glow）。
  * 颜色：陷阱箱红、箱子/木桶金（1.20.1 原值 16729156/16766720）。
  *
  * 穿墙实现（2026-09-10，照 Fabric 官方文档 1.21.11 "Rendering in the World"
@@ -66,10 +60,8 @@ public final class TreasureSenseRenderer {
     private static long lastScanTime = 0L;
     private static final int SCAN_INTERVAL_MS = 1000;
     private static final double RANGE_SQ = 576.0;
-    private static final double MINECART_INFLATE = 29.0;
-    private static final int COLOR_TRAPPED = 0xFFFF3C34;
-    private static final int COLOR_CHEST = 0xFFFFCF00;
-    private static final String GOLD_GLOW_TEAM = "kaleidoscope_gold_glow";
+    private static final int COLOR_TRAPPED = 0xFFFF4444;
+    private static final int COLOR_CHEST = 0xFFFFD700;
     private static final float BOX_LINE_WIDTH = 2.0F;
     /** 单容器 12 边 × 2 顶点 × 顶点大小约 48B，按容器数动态分配（下限 4KB） */
     private static final int VERTEX_BYTES_PER_BOX = 12 * 2 * 48;
@@ -81,6 +73,8 @@ public final class TreasureSenseRenderer {
                     .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
                     .build());
 
+    private static net.minecraft.client.multiplayer.ClientLevel scannedLevel;
+    private static ByteBufferBuilder allocator;
     private static BufferBuilder buffer;
     private static MappableRingBuffer vertexBuffer;
     private static final Vector4f COLOR_MODULATOR = new Vector4f(1f, 1f, 1f, 1f);
@@ -93,23 +87,21 @@ public final class TreasureSenseRenderer {
     public static void register() {
         bindIrisShaderKey();
         net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_TRANSLUCENT.register(context -> {
-            if (containers.isEmpty()) {
+            if (containers.isEmpty() || scannedLevel != Minecraft.getInstance().level) {
                 return;
             }
             extractBoxes(context);
             drawBoxes(Minecraft.getInstance());
         });
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            if (mc.player == null) {
+            if (scannedLevel != mc.level) {
+                scannedLevel = mc.level;
                 containers.clear();
-                return;
+                lastScanTime = 0;
             }
-            if (!mc.player.hasEffect(ModEffects.TREASURE_SENSE)) {
-                // 效果结束后必须继续跑矿车清理：无效果分支会解除残留的金色发光
-                // 与队伍（1.20.1 原版 onRenderTick 同样无条件调用），否则矿车
-                // 轮廓会永远残留。
+            if (mc.player == null || mc.level == null || !mc.player.hasEffect(ModEffects.TREASURE_SENSE)) {
                 containers.clear();
-                tickMinecartGlow(mc);
+                lastScanTime = 0;
                 return;
             }
             long now = System.currentTimeMillis();
@@ -117,7 +109,6 @@ public final class TreasureSenseRenderer {
                 lastScanTime = now;
                 scanForContainers(mc);
             }
-            tickMinecartGlow(mc);
         });
     }
 
@@ -126,11 +117,12 @@ public final class TreasureSenseRenderer {
         Minecraft mc = Minecraft.getInstance();
         Vec3 cam = context.worldState().cameraRenderState.pos;
         PoseStack poseStack = context.matrices();
-        if (buffer == null) {
+        if (allocator == null) {
             int size = Math.max(containers.size() * VERTEX_BYTES_PER_BOX, 4096);
-            buffer = new BufferBuilder(new ByteBufferBuilder(size),
-                    TREASURE_LINES_PIPELINE.getVertexFormatMode(), TREASURE_LINES_PIPELINE.getVertexFormat());
+            allocator = new ByteBufferBuilder(size);
         }
+        buffer = new BufferBuilder(allocator, TREASURE_LINES_PIPELINE.getVertexFormatMode(),
+                TREASURE_LINES_PIPELINE.getVertexFormat());
         Matrix4fc positionMatrix = poseStack.last().pose();
         for (BlockPos pos : containers) {
             int color = mc.level.getBlockEntity(pos) instanceof TrappedChestBlockEntity
@@ -169,15 +161,14 @@ public final class TreasureSenseRenderer {
 
     /** 绘制：照官方文档——MeshData 上传 MappableRingBuffer，RenderPass 直画主目标 */
     private static void drawBoxes(Minecraft client) {
-        MeshData builtBuffer = buffer.buildOrThrow();
-        MeshData.DrawState drawParameters = builtBuffer.drawState();
-        VertexFormat format = drawParameters.format();
-
-        GpuBuffer vertices = upload(drawParameters, format, builtBuffer);
-        draw(client, TREASURE_LINES_PIPELINE, builtBuffer, drawParameters, vertices, format);
-
-        vertexBuffer.rotate();
-        buffer = null;
+        try (MeshData mesh = buffer.buildOrThrow()) {
+            MeshData.DrawState state = mesh.drawState();
+            GpuBuffer vertices = upload(state, state.format(), mesh);
+            draw(client, TREASURE_LINES_PIPELINE, state, vertices);
+            vertexBuffer.rotate();
+        } finally {
+            buffer = null;
+        }
     }
 
     private static GpuBuffer upload(MeshData.DrawState drawParameters, VertexFormat format, MeshData builtBuffer) {
@@ -195,7 +186,7 @@ public final class TreasureSenseRenderer {
         return vertexBuffer.currentBuffer();
     }
 
-    private static void draw(Minecraft client, RenderPipeline pipeline, MeshData builtBuffer, MeshData.DrawState drawParameters, GpuBuffer vertices, VertexFormat format) {
+    private static void draw(Minecraft client, RenderPipeline pipeline, MeshData.DrawState drawParameters, GpuBuffer vertices) {
         // LINES 模式：顺序索引缓冲（QUADS 的 sortQuads 分支不需要——管线固定为 LINES）
         RenderSystem.AutoStorageIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(pipeline.getVertexFormatMode());
         GpuBuffer indices = shapeIndexBuffer.getBuffer(drawParameters.indexCount());
@@ -214,7 +205,6 @@ public final class TreasureSenseRenderer {
             renderPass.setIndexBuffer(indices, indexType);
             renderPass.drawIndexed(0, 0, drawParameters.indexCount(), 1);
         }
-        builtBuffer.close();
     }
 
     /**
@@ -237,6 +227,12 @@ public final class TreasureSenseRenderer {
 
     /** GameRenderer.close 时释放 GPU 资源（照官方文档，由 mixin 调用） */
     public static void close() {
+        scannedLevel = null;
+        containers.clear();
+        if (allocator != null) {
+            allocator.close();
+            allocator = null;
+        }
         if (vertexBuffer != null) {
             vertexBuffer.close();
             vertexBuffer = null;
@@ -259,53 +255,6 @@ public final class TreasureSenseRenderer {
                         }
                     }
                 }
-            }
-        }
-    }
-
-    /**
-     * 运输矿车金色发光：1.20.1 原版在 RenderTick END 管理
-     * kaleidoscope_gold_glow 队伍（GOLD 色、无碰撞、隐藏名牌）。
-     */
-    private static void tickMinecartGlow(Minecraft mc) {
-        if (mc.isPaused()) {
-            return;
-        }
-        boolean hasTreasureSense = mc.player.hasEffect(ModEffects.TREASURE_SENSE);
-        List<MinecartChest> minecarts = mc.level.getEntitiesOfClass(MinecartChest.class,
-                mc.player.getBoundingBox().inflate(MINECART_INFLATE), minecart -> !minecart.isRemoved());
-        PlayerTeam goldTeam = mc.level.getScoreboard().getPlayerTeam(GOLD_GLOW_TEAM);
-        if (goldTeam == null) {
-            goldTeam = mc.level.getScoreboard().addPlayerTeam(GOLD_GLOW_TEAM);
-            goldTeam.setColor(ChatFormatting.GOLD);
-            goldTeam.setCollisionRule(Team.CollisionRule.NEVER);
-            goldTeam.setNameTagVisibility(Team.Visibility.NEVER);
-        }
-
-        for (MinecartChest minecart : minecarts) {
-            IGlowingEntity glowingMinecart = (IGlowingEntity) minecart;
-            boolean shouldGlow = hasTreasureSense && mc.player.distanceToSqr(minecart) <= RANGE_SQ;
-            if (glowingMinecart.isModGlowing() != shouldGlow) {
-                if (shouldGlow) {
-                    mc.level.getScoreboard().addPlayerToTeam(minecart.getStringUUID(), goldTeam);
-                    glowingMinecart.setGlowing(true);
-                } else {
-                    glowingMinecart.setGlowing(false);
-                    mc.level.getScoreboard().removePlayerFromTeam(minecart.getStringUUID(), goldTeam);
-                }
-            }
-        }
-
-        if (!hasTreasureSense) {
-            for (MinecartChest minecart : minecarts) {
-                IGlowingEntity glowingMinecart = (IGlowingEntity) minecart;
-                if (glowingMinecart.isModGlowing()) {
-                    glowingMinecart.setGlowing(false);
-                    mc.level.getScoreboard().removePlayerFromTeam(minecart.getStringUUID(), goldTeam);
-                }
-            }
-            if (goldTeam.getPlayers().isEmpty()) {
-                mc.level.getScoreboard().removePlayerTeam(goldTeam);
             }
         }
     }
