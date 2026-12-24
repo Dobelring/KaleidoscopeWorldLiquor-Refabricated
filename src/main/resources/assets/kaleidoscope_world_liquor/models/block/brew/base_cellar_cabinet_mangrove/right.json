@@ -8,6 +8,7 @@
 		64
 	],
 	"textures": {
+		"back": "kaleidoscope_world_liquor:block/mangrove_bar_cabinet_middle",
 		"particle": "#texture"
 	},
 	"elements": [
@@ -31,7 +32,7 @@
 						0,
 						8
 					],
-					"texture": "#texture"
+					"texture": "#back"
 				},
 				"south": {
 					"uv": [
@@ -41,7 +42,7 @@
 						8
 					],
 					"rotation": 180,
-					"texture": "#texture"
+					"texture": "#back"
 				},
 				"west": {
 					"uv": [
@@ -76,12 +77,12 @@
 			"name": "left",
 			"from": [
 				0,
-				1,
+				0.7,
 				0
 			],
 			"to": [
 				0.9,
-				15,
+				15.3,
 				15
 			],
 			"faces": {
@@ -227,12 +228,12 @@
 			"name": "left",
 			"from": [
 				4.6,
-				1,
+				0.7,
 				0.75
 			],
 			"to": [
 				5.6,
-				15,
+				15.3,
 				15.75
 			],
 			"faces": {
@@ -270,12 +271,12 @@
 			"name": "left",
 			"from": [
 				9.6,
-				1,
+				0.7,
 				0.75
 			],
 			"to": [
 				10.6,
-				15,
+				15.3,
 				15.75
 			],
 			"faces": {
@@ -312,12 +313,12 @@
 		{
 			"name": "left",
 			"from": [
-				1,
+				0.9,
 				4.9,
 				1
 			],
 			"to": [
-				15,
+				15.1,
 				5.9,
 				15
 			],
@@ -357,12 +358,12 @@
 		{
 			"name": "left",
 			"from": [
-				1,
+				0.9,
 				9.9,
 				1
 			],
 			"to": [
-				15,
+				15.1,
 				10.9,
 				15
 			],
@@ -403,12 +404,12 @@
 			"name": "left",
 			"from": [
 				15.1,
-				1,
+				0.7,
 				0
 			],
 			"to": [
 				16,
-				15,
+				15.3,
 				15
 			],
 			"faces": {
