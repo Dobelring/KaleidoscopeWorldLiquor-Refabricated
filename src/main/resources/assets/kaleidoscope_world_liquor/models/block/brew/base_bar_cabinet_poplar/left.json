@@ -8,6 +8,7 @@
 		64
 	],
 	"textures": {
+		"back": "kaleidoscope_world_liquor:block/poplar_bar_cabinet_middle",
 		"particle": "#texture"
 	},
 	"elements": [
@@ -27,11 +28,11 @@
 				"north": {
 					"uv": [
 						8,
-						8,
+						16,
 						0,
-						0
+						8
 					],
-					"texture": "#texture"
+					"texture": "#back"
 				},
 				"east": {
 					"uv": [
@@ -50,7 +51,7 @@
 						8
 					],
 					"rotation": 180,
-					"texture": "#texture"
+					"texture": "#back"
 				},
 				"up": {
 					"uv": [
@@ -76,12 +77,12 @@
 			"name": "left",
 			"from": [
 				15.05,
-				1,
+				1.2,
 				0.001
 			],
 			"to": [
 				15.999,
-				15,
+				14.8,
 				15
 			],
 			"rotation": {

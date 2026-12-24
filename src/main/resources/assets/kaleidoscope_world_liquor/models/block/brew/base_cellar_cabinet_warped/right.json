@@ -8,6 +8,7 @@
 		64
 	],
 	"textures": {
+		"back": "kaleidoscope_world_liquor:block/warped_bar_cabinet_middle",
 		"particle": "#texture"
 	},
 	"elements": [
@@ -31,7 +32,7 @@
 						0,
 						8
 					],
-					"texture": "#texture"
+					"texture": "#back"
 				},
 				"south": {
 					"uv": [
@@ -41,7 +42,7 @@
 						8
 					],
 					"rotation": 180,
-					"texture": "#texture"
+					"texture": "#back"
 				},
 				"west": {
 					"uv": [
@@ -76,12 +77,12 @@
 			"name": "left",
 			"from": [
 				0.001,
-				1,
+				1.05,
 				0.001
 			],
 			"to": [
 				1.05,
-				15,
+				14.95,
 				15
 			],
 			"faces": {
@@ -227,12 +228,12 @@
 			"name": "left",
 			"from": [
 				4.4,
-				1,
+				1.05,
 				0.75
 			],
 			"to": [
 				5.4,
-				15,
+				14.95,
 				15.75
 			],
 			"faces": {
@@ -270,12 +271,12 @@
 			"name": "left",
 			"from": [
 				9.4,
-				1,
+				1.05,
 				0.75
 			],
 			"to": [
 				10.4,
-				15,
+				14.95,
 				15.75
 			],
 			"faces": {
@@ -312,12 +313,12 @@
 		{
 			"name": "left",
 			"from": [
-				1,
+				1.05,
 				4.7,
 				1
 			],
 			"to": [
-				15,
+				14.95,
 				5.7,
 				15
 			],
@@ -357,12 +358,12 @@
 		{
 			"name": "left",
 			"from": [
-				1,
+				1.05,
 				9.7,
 				1
 			],
 			"to": [
-				15,
+				14.95,
 				10.7,
 				15
 			],
@@ -403,12 +404,12 @@
 			"name": "left",
 			"from": [
 				14.95,
-				1,
+				1.05,
 				0.001
 			],
 			"to": [
 				16,
-				15,
+				14.95,
 				15
 			],
 			"faces": {
