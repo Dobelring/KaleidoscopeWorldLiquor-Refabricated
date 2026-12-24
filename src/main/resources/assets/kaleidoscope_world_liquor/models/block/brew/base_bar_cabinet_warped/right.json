@@ -8,6 +8,7 @@
 		64
 	],
 	"textures": {
+		"back": "kaleidoscope_world_liquor:block/warped_bar_cabinet_middle",
 		"particle": "#texture"
 	},
 	"elements": [
@@ -31,7 +32,7 @@
 						0,
 						8
 					],
-					"texture": "#texture"
+					"texture": "#back"
 				},
 				"south": {
 					"uv": [
@@ -41,7 +42,7 @@
 						8
 					],
 					"rotation": 180,
-					"texture": "#texture"
+					"texture": "#back"
 				},
 				"west": {
 					"uv": [
@@ -76,12 +77,12 @@
 			"name": "left",
 			"from": [
 				0.001,
-				1,
+				1.05,
 				0.001
 			],
 			"to": [
 				1.05,
-				15,
+				14.95,
 				15
 			],
 			"faces": {
