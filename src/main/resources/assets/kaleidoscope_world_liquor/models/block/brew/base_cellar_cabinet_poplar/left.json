@@ -8,6 +8,7 @@
 		64
 	],
 	"textures": {
+		"back": "kaleidoscope_world_liquor:block/poplar_bar_cabinet_middle",
 		"particle": "#texture"
 	},
 	"elements": [
@@ -27,11 +28,11 @@
 				"north": {
 					"uv": [
 						8,
-						8,
+						16,
 						0,
-						0
+						8
 					],
-					"texture": "#texture"
+					"texture": "#back"
 				},
 				"east": {
 					"uv": [
@@ -50,7 +51,7 @@
 						8
 					],
 					"rotation": 180,
-					"texture": "#texture"
+					"texture": "#back"
 				},
 				"up": {
 					"uv": [
@@ -76,12 +77,12 @@
 			"name": "left",
 			"from": [
 				15.05,
-				1,
+				1.2,
 				0.001
 			],
 			"to": [
 				15.999,
-				15,
+				14.8,
 				15
 			],
 			"faces": {
@@ -229,12 +230,12 @@
 			"name": "left",
 			"from": [
 				0,
-				1,
+				1.2,
 				0.001
 			],
 			"to": [
 				0.95,
-				15,
+				14.8,
 				15
 			],
 			"faces": {
@@ -263,12 +264,12 @@
 			"name": "left",
 			"from": [
 				4.5,
-				1,
+				1.2,
 				0.75
 			],
 			"to": [
 				5.5,
-				15,
+				14.8,
 				15.75
 			],
 			"faces": {
@@ -306,12 +307,12 @@
 			"name": "left",
 			"from": [
 				9.5,
-				1,
+				1.2,
 				0.75
 			],
 			"to": [
 				10.5,
-				15,
+				14.8,
 				15.75
 			],
 			"faces": {
@@ -348,12 +349,12 @@
 		{
 			"name": "left",
 			"from": [
-				1,
+				0.95,
 				4.5,
 				1
 			],
 			"to": [
-				15,
+				15.05,
 				5.5,
 				15
 			],
@@ -393,12 +394,12 @@
 		{
 			"name": "left",
 			"from": [
-				1,
+				0.95,
 				9.5,
 				1
 			],
 			"to": [
-				15,
+				15.05,
 				10.5,
 				15
 			],
