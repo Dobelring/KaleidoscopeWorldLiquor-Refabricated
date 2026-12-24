@@ -1,6 +1,7 @@
 {
-  "parent": "kaleidoscope_world_liquor:block/brew/base_glass_bar_cabinet/left",
+  "parent": "kaleidoscope_world_liquor:block/brew/base_glass_bar_cabinet/left_continuous",
   "textures": {
+    "back": "kaleidoscope_world_liquor:block/crimson_bar_cabinet_middle",
     "particle": "minecraft:block/stripped_crimson_stem",
     "texture": "kaleidoscope_world_liquor:block/crimson_bar_cabinet_left"
   }
