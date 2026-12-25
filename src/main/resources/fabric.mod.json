@@ -38,9 +38,9 @@
   "accessWidener": "kaleidoscope_world_liquor.accessWidener",
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": ">=26.4.1 <26.5",
+    "minecraft": "~26.4",
     "java": ">=25",
-    "fabric-api": ">=0.169.5",
+    "fabric-api": ">=0.169.4",
     "forgeconfigapiport": ">=26.4.2",
     "kaleidoscope_tavern": ">=1.2.0.17-fabric"
   },
