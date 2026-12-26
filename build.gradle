@@ -40,6 +40,19 @@ repositories {
 	mavenCentral()
 }
 
+// Match the producer's current artifact, even when build/libs contains older releases.
+def localModJar(String mod) {
+    def base = findProperty(mod + "Dir") ?: "../../Kaleidoscope${mod.capitalize()}-Refabricated/${project.minecraft_version}-fabric"
+    def props = file("${base}/gradle.properties")
+    if (!props.isFile()) return null
+    def metadata = new Properties()
+    props.withInputStream { metadata.load(it) }
+    def jar = file("${base}/build/libs/${metadata.archives_base_name}-${metadata.mod_version}.jar")
+    if (!jar.isFile()) return null
+    logger.lifecycle("Using local ${mod}: ${jar}")
+    return jar
+}
+
 dependencies {
     modCompileOnly("dev.architectury:architectury-fabric:13.0.8") { transitive = false }
     compileOnly("me.shedaniel.cloth:basic-math:0.6.1") { transitive = false }
@@ -54,7 +67,8 @@ dependencies {
 	modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}"
 	modImplementation "maven.modrinth:jade:${project.jade_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	modImplementation "maven.modrinth:kaleidoscope-tavern-refabricated:1.2.0.17-fabric+mc1.21.1"
+	def tavernJar = localModJar("tavern")
+	modImplementation(tavernJar ? files(tavernJar) : "maven.modrinth:kaleidoscope-tavern-refabricated:1.2.0.17-fabric+mc1.21.1")
 	modImplementation files("libs/kaleidoscopedoll-1.21.1-fabric-1.0.9.jar")
 }
 
