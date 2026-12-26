@@ -61,7 +61,7 @@ public final class Clients {
          ModBlocks.SKYY_VODKA, ModBlocks.JOHNNIE_WALKER, ModBlocks.LAFITE_1982, ModBlocks.STRONGBOW,
          ModBlocks.DASSAI, ModBlocks.KWAS_CHLEBOWY, ModBlocks.BAMBOO_LEAF_GREEN_LIQUOR, ModBlocks.COOL_TEA,
          ModBlocks.SOUR_PLUM, ModBlocks.JERK, ModBlocks.AROUND_THE_WORLD, ModBlocks.LONG_ISLAND_ICED_TEA,
-         ModBlocks.SHRIMP_COOKTAIL, ModBlocks.GIN_TONIC, ModBlocks.HIGHBALL,
+         ModBlocks.SHRIMP_COOKTAIL, ModBlocks.PINE_COLADA, ModBlocks.GIN_TONIC, ModBlocks.HIGHBALL,
          ModCompatItems.ICE_TEA_BLOCK
       );
    }
