@@ -84,6 +84,19 @@ repositories {
 	mavenCentral()
 }
 
+// Match the producer's current artifact, even when build/libs contains older releases.
+def localModJar(String mod) {
+    def base = findProperty(mod + "Dir") ?: "../../Kaleidoscope${mod.capitalize()}-Refabricated/${project.minecraft_version}-fabric"
+    def props = file("${base}/gradle.properties")
+    if (!props.isFile()) return null
+    def metadata = new Properties()
+    props.withInputStream { metadata.load(it) }
+    def jar = file("${base}/build/libs/${metadata.archives_base_name}-${metadata.mod_version}.jar")
+    if (!jar.isFile()) return null
+    logger.lifecycle("Using local ${mod}: ${jar}")
+    return jar
+}
+
 dependencies {
     modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}") { transitive = false }
     modCompileOnly("dev.architectury:architectury-fabric:9.2.14") { transitive = false }
@@ -105,7 +118,8 @@ dependencies {
 	modRuntimeOnly "io.github.fabricators_of_create.Porting-Lib:base:${project.porting_lib_version}"
 	modRuntimeOnly "io.github.fabricators_of_create.Porting-Lib:loot:${project.porting_lib_version}"
 	modRuntimeOnly "io.github.fabricators_of_create.Porting-Lib:transfer:${project.porting_lib_version}"
-	modImplementation "maven.modrinth:kaleidoscope-tavern-refabricated:${project.kaleidoscope_tavern_version}"
+	def tavernJar = localModJar("tavern")
+	modImplementation(tavernJar ? files(tavernJar) : "maven.modrinth:kaleidoscope-tavern-refabricated:${project.kaleidoscope_tavern_version}")
 	// doll（软依赖：运行时 isModLoaded 门控；无 doll 路径已用 modCompileOnly 实测通过 2026-10-03）
 	modImplementation "maven.modrinth:kaleidoscope-doll:1.0.9"
 	// Kaleidoscope Doll (soft integration: 玩偶 doll_0..5 代注册，运行时 isModLoaded 门控)
