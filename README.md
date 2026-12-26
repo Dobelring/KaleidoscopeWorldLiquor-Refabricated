@@ -33,12 +33,10 @@
 ## Build
 The `26.4.1-fabric` branch targets Minecraft 26.x. It currently builds against **26.4.1** with JDK 26 and emits Java 25 bytecode.
 
-Build the matching Tavern revision first. Run these commands from the World Liquor checkout in Bash. If the sibling checkout already exists at this revision, skip the two Git commands.
+From the World Liquor checkout, build the local Tavern worktree first. Gradle selects the JAR matching its gradle.properties.
 
 ```bash
-tavern=../KaleidoscopeTavern-Refabricated-26.4.1-fabric
-git clone --branch 26.4.1-fabric https://github.com/NightEpiphany/KaleidoscopeTavern-Refabricated.git "$tavern"
-git -C "$tavern" checkout e0ec2353f2a2d83f2d3af0b820943fa91fe9ff66
+tavern=../../KaleidoscopeTavern-Refabricated/26.4.1-fabric
 bash "$tavern/gradlew" -p "$tavern" jar
 bash gradlew build
 ```

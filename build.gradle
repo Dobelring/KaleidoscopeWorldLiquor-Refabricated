@@ -43,6 +43,19 @@ loom {
 	accessWidenerPath = file("src/main/resources/kaleidoscope_world_liquor.accessWidener")
 }
 
+// Match the producer's current artifact, even when build/libs contains older releases.
+def localModJar(String mod) {
+    def base = findProperty(mod + "Dir") ?: "../../Kaleidoscope${mod.capitalize()}-Refabricated/${project.minecraft_version}-fabric"
+    def props = file("${base}/gradle.properties")
+    if (!props.isFile()) return null
+    def metadata = new Properties()
+    props.withInputStream { metadata.load(it) }
+    def jar = file("${base}/build/libs/${metadata.archives_base_name}-${metadata.mod_version}.jar")
+    if (!jar.isFile()) return null
+    logger.lifecycle("Using local ${mod}: ${jar}")
+    return jar
+}
+
 dependencies {
     compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}") { transitive = false }
     compileOnly("dev.architectury:architectury-fabric:23.2.3") { transitive = false }
@@ -60,13 +73,8 @@ dependencies {
 	implementation ("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${project.forge_config_api_version}")
 
 	// Kaleidoscope Tavern (前置酒馆)
-	def tavernDir = findProperty("tavernDir") ?: "../KaleidoscopeTavern-Refabricated-26.4.1-fabric"
-	def tavernJar = file("${tavernDir}/build/libs/kaleidoscope_tavern-${project.tavern_version}.jar")
-	if (tavernJar.exists()) {
-		implementation files(tavernJar)
-	} else {
-		implementation "maven.modrinth:kaleidoscope-tavern-refabricated:${project.tavern_version}"
-	}
+	def tavernJar = localModJar("tavern")
+	implementation(tavernJar ? files(tavernJar) : "maven.modrinth:kaleidoscope-tavern-refabricated:${project.tavern_version}")
 
 	// Create Fly（第三方 Create Fabric 移植）软联动：装置上的酒柜/吧台凳交互 + 冰柜 Ponder 场景。
 	// 入口点按 isModLoaded("create") 守卫，未装 Create 时相关类不会被加载。
