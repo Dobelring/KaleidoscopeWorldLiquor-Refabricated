@@ -43,6 +43,19 @@ loom {
 	accessWidenerPath = file("src/main/resources/kaleidoscope_world_liquor.accessWidener")
 }
 
+// Match the producer's current artifact, even when build/libs contains older releases.
+def localModJar(String mod) {
+    def base = findProperty(mod + "Dir") ?: "../../Kaleidoscope${mod.capitalize()}-Refabricated/${project.minecraft_version}-fabric"
+    def props = file("${base}/gradle.properties")
+    if (!props.isFile()) return null
+    def metadata = new Properties()
+    props.withInputStream { metadata.load(it) }
+    def jar = file("${base}/build/libs/${metadata.archives_base_name}-${metadata.mod_version}.jar")
+    if (!jar.isFile()) return null
+    logger.lifecycle("Using local ${mod}: ${jar}")
+    return jar
+}
+
 dependencies {
     modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}") { transitive = false }
     modCompileOnly("dev.architectury:architectury-fabric:19.0.1") { transitive = false }
@@ -61,7 +74,8 @@ dependencies {
 	modImplementation ("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:21.11.1")
 
 	// Kaleidoscope Tavern (前置酒馆)
-	modImplementation "maven.modrinth:kaleidoscope-tavern-refabricated:1.2.0.6-fabric+mc1.21.11"
+	def tavernJar = localModJar("tavern")
+	modImplementation(tavernJar ? files(tavernJar) : "maven.modrinth:kaleidoscope-tavern-refabricated:1.2.0.6-fabric+mc1.21.11")
 
 	// JEI（1.21.11 只适配 JEI）
 	modCompileOnly("mezz.jei:jei-1.21.11-fabric:27.55.0.122") {
