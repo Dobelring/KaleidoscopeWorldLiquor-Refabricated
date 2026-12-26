@@ -68,7 +68,7 @@ dependencies {
 	modImplementation "maven.modrinth:jade:${project.jade_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	def tavernJar = localModJar("tavern")
-	modImplementation(tavernJar ? files(tavernJar) : "maven.modrinth:kaleidoscope-tavern-refabricated:1.2.0.17-fabric+mc1.21.1")
+	modImplementation(tavernJar ? files(tavernJar) : "maven.modrinth:kaleidoscope-tavern-refabricated:1.2.0.18-fabric+mc1.21.1")
 	modImplementation files("libs/kaleidoscopedoll-1.21.1-fabric-1.0.9.jar")
 }
 
