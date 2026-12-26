@@ -74,7 +74,7 @@ dependencies {
 
 	// Kaleidoscope Tavern (前置酒馆)
 	def tavernJar = localModJar("tavern")
-	implementation(tavernJar ? files(tavernJar) : "maven.modrinth:kaleidoscope-tavern-refabricated:1.2.0.17-fabric+mc26.2")
+	implementation(tavernJar ? files(tavernJar) : "maven.modrinth:kaleidoscope-tavern-refabricated:1.2.0.18-fabric+mc26.2")
 
 	// Create Fly（第三方 Create Fabric 移植）软联动：装置上的酒柜/吧台凳交互 + 冰柜 Ponder 场景。
 	// 入口点按 isModLoaded("create") 守卫，未装 Create 时相关类不会被加载。
