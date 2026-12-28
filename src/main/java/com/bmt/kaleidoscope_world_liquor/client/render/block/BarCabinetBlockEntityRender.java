@@ -1,5 +1,6 @@
 package com.bmt.kaleidoscope_world_liquor.client.render.block;
 
+import com.bmt.kaleidoscope_world_liquor.compat.vinery.VineryCompat;
 import com.bmt.kaleidoscope_world_liquor.block.BarCabinetBlock;
 import com.bmt.kaleidoscope_world_liquor.blockentity.BarCabinetBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -12,14 +13,12 @@ import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
@@ -55,10 +54,10 @@ public class BarCabinetBlockEntityRender implements BlockEntityRenderer<BarCabin
         ItemStack left = blockEntity.getLeftItem();
         ItemStack right = blockEntity.getRightItem();
         if (!left.isEmpty() && left.getItem() instanceof BlockItem blockItem) {
-            this.blockModelResolver.update(state.leftModel, fixVineryBlockState(blockItem.getBlock().defaultBlockState()), BLOCK_DISPLAY_CONTEXT);
+            this.blockModelResolver.update(state.leftModel, VineryCompat.fixVineryBlockState(blockItem.getBlock().defaultBlockState()), BLOCK_DISPLAY_CONTEXT);
         }
         if (!right.isEmpty() && right.getItem() instanceof BlockItem blockItem) {
-            this.blockModelResolver.update(state.rightModel, fixVineryBlockState(blockItem.getBlock().defaultBlockState()), BLOCK_DISPLAY_CONTEXT);
+            this.blockModelResolver.update(state.rightModel, VineryCompat.fixVineryBlockState(blockItem.getBlock().defaultBlockState()), BLOCK_DISPLAY_CONTEXT);
         }
     }
 
@@ -101,19 +100,5 @@ public class BarCabinetBlockEntityRender implements BlockEntityRenderer<BarCabin
                 poseStack.popPose();
             }
         }
-    }
-
-    private BlockState fixVineryBlockState(BlockState state) {
-        // vinery 的 fake_model 属性：置 false 避免双模型
-        for (net.minecraft.world.level.block.state.properties.Property<?> property : state.getProperties()) {
-            if ("fake_model".equals(property.getName())) {
-                if (property.getValueClass() == Boolean.class) {
-                    @SuppressWarnings("unchecked")
-                    net.minecraft.world.level.block.state.properties.Property<Boolean> boolProp = (net.minecraft.world.level.block.state.properties.Property<Boolean>) property;
-                    return state.setValue(boolProp, false);
-                }
-            }
-        }
-        return state;
     }
 }
