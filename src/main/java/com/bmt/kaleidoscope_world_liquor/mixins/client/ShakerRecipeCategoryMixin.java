@@ -35,9 +35,9 @@ public abstract class ShakerRecipeCategoryMixin {
          if (!ingredient.isEmpty()) {
             int rgb = kwl$getTagColor(ingredient);
             if (rgb != -1) {
-               int x = 66;
+               int x = 69;
                int y = 14 + 18 * i;
-               guiGraphics.fill(x, y, x + 8, y + 16, 0xFF000000 | rgb);
+               guiGraphics.fill(x, y, x + 5, y + 16, 0xFF000000 | rgb);
             }
          }
       }
