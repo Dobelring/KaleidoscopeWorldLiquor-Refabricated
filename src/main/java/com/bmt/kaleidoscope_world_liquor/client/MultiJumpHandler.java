@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 多段跳客户端判定（官方 1.1.11 同款结构）：
  * 落地/贴水重置跳数；{@code canJump} 通过后再判「是否在下落」——
- * 反重力下「下落」= 纵向速度为正（朝天花板掉），普通时仍为负。
+ * 反重力下速度采用玩家局部坐标，下降时 Y 仍为负。
  * 尾部统一同步 {@code jumpedLastTick = 跳跃键}（官方把 else 分支挪到 if 外）。
  */
 public final class MultiJumpHandler {
@@ -33,9 +33,8 @@ public final class MultiJumpHandler {
 
         boolean jumping = player.input.keyPresses.jump();
         if (this.canJump(player)) {
-            boolean reverseGravity = player.hasEffect(ModEffects.REVERSE_GRAVITY);
             double velocityY = player.getDeltaMovement().y;
-            boolean isFalling = reverseGravity ? velocityY > 0.0 : velocityY < 0.0;
+            boolean isFalling = velocityY < 0.0;
             if (!player.onGround()
                     && !this.jumpedLastTick
                     && this.jumpCount > 0
@@ -47,10 +46,6 @@ public final class MultiJumpHandler {
                 double upwardsMotion = 0.5;
                 if (player.hasEffect(MobEffects.JUMP_BOOST)) {
                     upwardsMotion += 0.1 * (player.getEffect(MobEffects.JUMP_BOOST).getAmplifier() + 1);
-                }
-
-                if (reverseGravity) {
-                    upwardsMotion = -upwardsMotion;
                 }
 
                 Vec3 motion = player.getDeltaMovement();
