@@ -131,8 +131,8 @@
 
   "effect.kaleidoscope_world_liquor.tequila": "テキーラ",
   "effect.kaleidoscope_world_liquor.tequila.description": "一度に受けるダメージが最大HPの一定割合を超えない",
-  "effect.kaleidoscope_world_liquor.captain_gift": "水上歩行",
-  "effect.kaleidoscope_world_liquor.captain_gift.description": "水面を歩けるようになる",
+  "effect.kaleidoscope_world_liquor.water_walking": "水上歩行",
+  "effect.kaleidoscope_world_liquor.water_walking.description": "水面を歩けるようになる",
   "effect.kaleidoscope_world_liquor.treasure_guide": "ゴールドラッシュ",
   "effect.kaleidoscope_world_liquor.treasure_guide.description": "生物討伐、作物収穫、鉱石採掘時、確率でドロップが2倍になる",
   "effect.kaleidoscope_world_liquor.multi_jump": "多段ジャンプ",
