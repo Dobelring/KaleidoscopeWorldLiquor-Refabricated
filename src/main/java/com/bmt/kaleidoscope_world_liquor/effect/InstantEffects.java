@@ -1,6 +1,5 @@
 package com.bmt.kaleidoscope_world_liquor.effect;
 
-import com.bmt.kaleidoscope_world_liquor.KaleidoscopeWorldLiquor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -15,11 +14,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Random;
 
 /**
  * 全部 5 个带行为的自定义效果：
@@ -33,18 +29,35 @@ public final class InstantEffects {
     private InstantEffects() {
     }
 
-    /** 爆炸 */
-    public static class ExplosionEffect extends MobEffect {
-        private static final float BASE_POWER = 5.0F;
-        private static final float POWER_PER_AMPLIFIER = 1.0F;
-
-        public ExplosionEffect(int color) {
-            super(MobEffectCategory.HARMFUL, color);
+    private abstract static class AbstractInstantEffect extends com.github.ysbbbbbb.kaleidoscopetavern.effect.BaseEffect {
+        protected AbstractInstantEffect(MobEffectCategory category, int color) {
+            super(category, color);
         }
 
         @Override
         public boolean isInstantenous() {
             return true;
+        }
+
+        @Override
+        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+            return duration == 1;
+        }
+
+        @Override
+        public void applyInstantenousEffect(ServerLevel level, Entity source, Entity indirectSource,
+                LivingEntity target, int amplifier, double potency) {
+            applyEffectTick(level, target, amplifier);
+        }
+    }
+
+    /** 爆炸 */
+    public static class ExplosionEffect extends AbstractInstantEffect {
+        private static final float BASE_POWER = 5.0F;
+        private static final float POWER_PER_AMPLIFIER = 1.0F;
+
+        public ExplosionEffect(int color) {
+            super(MobEffectCategory.HARMFUL, color);
         }
 
         @Override
@@ -54,24 +67,15 @@ public final class InstantEffects {
             return true;
         }
 
-        @Override
-        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-            return duration == 1;
-        }
     }
 
     /** 经验等级提升 */
-    public static class LevelBoostEffect extends MobEffect {
+    public static class LevelBoostEffect extends AbstractInstantEffect {
         private static final int BASE_LEVELS = 3;
         private static final int LEVELS_PER_AMPLIFIER = 3;
 
         public LevelBoostEffect(int color) {
             super(MobEffectCategory.BENEFICIAL, color);
-        }
-
-        @Override
-        public boolean isInstantenous() {
-            return true;
         }
 
         @Override
@@ -82,10 +86,6 @@ public final class InstantEffects {
             return true;
         }
 
-        @Override
-        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-            return duration == 1;
-        }
     }
 
     /**
@@ -101,14 +101,9 @@ public final class InstantEffects {
      * {@code changeDimension} → {@code teleport}、GameRules 移到 {@code world.level.gamerules}
      * 且用类型化 {@code GameRule<Boolean>} 常量 {@code KEEP_INVENTORY}。
      */
-    public static class RespawnEffect extends MobEffect {
+    public static class RespawnEffect extends AbstractInstantEffect {
         public RespawnEffect() {
             super(MobEffectCategory.NEUTRAL, 0x87CEEB);
-        }
-
-        @Override
-        public boolean isInstantenous() {
-            return true;
         }
 
         @Override
@@ -140,21 +135,12 @@ public final class InstantEffects {
             return true;
         }
 
-        @Override
-        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-            return duration == 1;
-        }
     }
 
     /** 随机效果轰炸 */
-    public static class CrazyEffect extends MobEffect {
+    public static class CrazyEffect extends AbstractInstantEffect {
         public CrazyEffect() {
             super(MobEffectCategory.HARMFUL, 0xFF00FF);
-        }
-
-        @Override
-        public boolean isInstantenous() {
-            return true;
         }
 
         @Override
@@ -176,10 +162,6 @@ public final class InstantEffects {
             return true;
         }
 
-        @Override
-        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-            return duration == 1;
-        }
     }
 
     /** 概率双倍伤害（纯标记；伤害翻倍由 DoubleDamageMixin 注入 actuallyHurt 实现） */
