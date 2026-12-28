@@ -1,5 +1,6 @@
 package com.bmt.kaleidoscope_world_liquor.client.renderer;
 
+import com.bmt.kaleidoscope_world_liquor.compat.vinery.VineryCompat;
 import com.bmt.kaleidoscope_world_liquor.block.BarCabinetBlock;
 import com.bmt.kaleidoscope_world_liquor.blockentity.BarCabinetBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -9,12 +10,9 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 
 public class BarCabinetBlockEntityRender implements BlockEntityRenderer<BarCabinetBlockEntity> {
    private final BlockRenderDispatcher blockRender;
@@ -33,7 +31,7 @@ public class BarCabinetBlockEntityRender implements BlockEntityRenderer<BarCabin
          float singleAngle = 0.0F - direction.get2DDataValue() * 90.0F;
          if (!leftStack.isEmpty() && leftStack.getItem() instanceof BlockItem blockItem) {
             poseStack.pushPose();
-            BlockState state = this.fixVineryBlockState(blockItem.getBlock().defaultBlockState());
+            BlockState state = VineryCompat.fixVineryBlockState(blockItem.getBlock().defaultBlockState());
             poseStack.translate(0.5, 0.0, 0.5);
             poseStack.mulPose(Axis.YP.rotationDegrees(singleAngle));
             poseStack.translate(0.0, 0.0625, 0.0);
@@ -45,7 +43,7 @@ public class BarCabinetBlockEntityRender implements BlockEntityRenderer<BarCabin
       } else {
          if (!leftStack.isEmpty() && leftStack.getItem() instanceof BlockItem blockItem) {
             poseStack.pushPose();
-            BlockState state = this.fixVineryBlockState(blockItem.getBlock().defaultBlockState());
+            BlockState state = VineryCompat.fixVineryBlockState(blockItem.getBlock().defaultBlockState());
             poseStack.translate(0.5, 0.0, 0.5);
             poseStack.mulPose(Axis.YP.rotationDegrees(angle));
             poseStack.translate(direction.getAxis() == net.minecraft.core.Direction.Axis.Z ? 0.25 : -0.25, 0.0625, 0.0);
@@ -57,7 +55,7 @@ public class BarCabinetBlockEntityRender implements BlockEntityRenderer<BarCabin
 
          if (!rightStack.isEmpty() && rightStack.getItem() instanceof BlockItem blockItem) {
             poseStack.pushPose();
-            BlockState state = this.fixVineryBlockState(blockItem.getBlock().defaultBlockState());
+            BlockState state = VineryCompat.fixVineryBlockState(blockItem.getBlock().defaultBlockState());
             poseStack.translate(0.5, 0.0, 0.5);
             poseStack.mulPose(Axis.YP.rotationDegrees(angle));
             poseStack.translate(direction.getAxis() == net.minecraft.core.Direction.Axis.Z ? -0.25 : 0.25, 0.0625, 0.0);
@@ -67,24 +65,5 @@ public class BarCabinetBlockEntityRender implements BlockEntityRenderer<BarCabin
             poseStack.popPose();
          }
       }
-   }
-
-   private BlockState fixVineryBlockState(BlockState state) {
-      ResourceLocation key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-      if (!"vinery".equals(key.getNamespace())) {
-         return state;
-      } else {
-         for (Property<?> property : state.getProperties()) {
-            if ("fake_model".equals(property.getName())) {
-               return this.setFakeModelFalse(state, property);
-            }
-         }
-
-         return state;
-      }
-   }
-
-   private <T extends Comparable<T>> BlockState setFakeModelFalse(BlockState state, Property<T> property) {
-      return property.getValueClass() == Boolean.class ? (BlockState)state.setValue(property, (T)(Object)false) : state;
    }
 }
