@@ -42,7 +42,7 @@ public class ChairBlock extends HorizontalDirectionalBlock implements SimpleWate
    );
 
    public ChairBlock() {
-      super(Properties.of().mapColor(MapColor.COLOR_BLACK).sound(SoundType.METAL).strength(1.0F).noOcclusion());
+      super(Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL).strength(1.0F).noOcclusion());
       this.registerDefaultState(
          (BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false)
       );
