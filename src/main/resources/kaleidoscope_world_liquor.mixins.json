@@ -3,7 +3,6 @@
   "minVersion": "0.8",
   "package": "com.bmt.kaleidoscope_world_liquor.mixin",
   "compatibilityLevel": "JAVA_25",
-  "plugin": "com.bmt.kaleidoscope_world_liquor.mixin.KaleidoscopeMixinConfigPlugin",
   "mixinextras": {
     "minVersion": "0.5.4"
   },
@@ -40,8 +39,7 @@
     "FriendsDrinkPoseMixin",
     "ReverseGravityStrafeMixin",
     "CreativeModeInventoryScreenMixin",
-    "ShakerOverlayMixin",
-    "ShakerRecipeCategoryMixin"
+    "ShakerOverlayMixin"
   ],
   "server": [],
   "injectors": {
