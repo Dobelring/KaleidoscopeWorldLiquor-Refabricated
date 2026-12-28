@@ -6,7 +6,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -16,7 +15,7 @@ import com.github.ysbbbbbb.kaleidoscopetavern.block.brew.BarrelBlock;
 import com.github.ysbbbbbb.kaleidoscopetavern.blockentity.brew.BarrelBlockEntity;
 
 /**
- * /brew add | /brew max（准心指向酿造中的酒桶，提升/拉满酿造等级）。
+ * /kaleidoscopetavern brew add | /kaleidoscopetavern brew max（准心指向酿造中的酒桶，提升/拉满酿造等级）。
  * 升级走 liquor 自带 accessor（适配任意 tavern 构建），不依赖 tavern 侧新增的公开方法。
  */
 public final class BrewCommands {
@@ -37,10 +36,11 @@ public final class BrewCommands {
 
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
-                Commands.literal("brew")
+                Commands.literal("kaleidoscopetavern").then(
+                    Commands.literal("brew")
                         .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("add").executes(ctx -> addOneLevel(ctx.getSource())))
-                        .then(Commands.literal("max").executes(ctx -> setMaxLevel(ctx.getSource())))
+                        .then(Commands.literal("max").executes(ctx -> setMaxLevel(ctx.getSource()))))
         ));
     }
 
