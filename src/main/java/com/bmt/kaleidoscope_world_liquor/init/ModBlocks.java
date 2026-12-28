@@ -1,6 +1,5 @@
 package com.bmt.kaleidoscope_world_liquor.init;
 
-import com.bmt.kaleidoscope_world_liquor.KaleidoscopeWorldLiquor;
 import com.bmt.kaleidoscope_world_liquor.block.BarCabinetBlock;
 import com.bmt.kaleidoscope_world_liquor.block.BarCellarCabinetBlock;
 import com.bmt.kaleidoscope_world_liquor.block.ChairBlock;
@@ -109,7 +108,7 @@ public final class ModBlocks {
     // ========== 16 吧台椅（1.1.9 起属性统一：黑 + 金属音效 + 1.0F 硬度） ==========
     private static Block stoolReg(String name) {
         return commonReg(name, ChairBlock::new, BlockBehaviour.Properties.of()
-                .mapColor(MapColor.COLOR_BLACK)
+                .mapColor(MapColor.METAL)
                 .sound(SoundType.METAL)
                 .strength(1.0F)
                 .noOcclusion());
