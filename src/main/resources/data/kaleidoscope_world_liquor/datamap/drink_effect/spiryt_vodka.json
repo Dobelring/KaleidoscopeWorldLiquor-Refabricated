@@ -25,7 +25,7 @@
         "probability": 1.0
       },
       {
-        "effect": "kaleidoscope_world_liquor:captain_gift",
+        "effect": "kaleidoscope_world_liquor:water_walking",
         "duration": 80,
         "amplifier": 0,
         "probability": 1.0
@@ -39,7 +39,7 @@
         "probability": 1.0
       },
       {
-        "effect": "kaleidoscope_world_liquor:captain_gift",
+        "effect": "kaleidoscope_world_liquor:water_walking",
         "duration": 240,
         "amplifier": 0,
         "probability": 1.0
@@ -53,7 +53,7 @@
         "probability": 1.0
       },
       {
-        "effect": "kaleidoscope_world_liquor:captain_gift",
+        "effect": "kaleidoscope_world_liquor:water_walking",
         "duration": 720,
         "amplifier": 0,
         "probability": 1.0
@@ -67,7 +67,7 @@
         "probability": 1.0
       },
       {
-        "effect": "kaleidoscope_world_liquor:captain_gift",
+        "effect": "kaleidoscope_world_liquor:water_walking",
         "duration": 2160,
         "amplifier": 0,
         "probability": 1.0

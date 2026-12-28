@@ -27,8 +27,8 @@ public class ModEffects {
          }
       }
    );
-   public static final Holder<MobEffect> CAPTAIN_GIFT_EFFECT = register(
-      "captain_gift", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 2003199) {
+   public static final Holder<MobEffect> WATER_WALKING_EFFECT = register(
+      "water_walking", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 2003199) {
          public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
             return true;
          }

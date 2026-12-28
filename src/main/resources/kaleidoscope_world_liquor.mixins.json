@@ -17,7 +17,6 @@
     "BoatMixin",
     "accessor.BarrelBlockEntityAccessor",
     "accessor.CreativeModeTabAccessor",
-    "CaptainGiftMixin",
     "EntityCollisionContextMixin",
     "SableEntityMixin",
     "GravityPlayerMixin",
