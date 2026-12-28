@@ -1,37 +1,47 @@
 package com.bmt.kaleidoscope_world_liquor.mixins;
 
-import com.bmt.kaleidoscope_world_liquor.init.ModEffects;
+import com.bmt.kaleidoscope_world_liquor.util.ReverseGravityUtil;
+import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin({Camera.class})
+@Mixin(Camera.class)
 public abstract class CameraMixin {
-    @Shadow
-    private Vec3 position;
+   @Shadow
+   private Entity entity;
+   @Shadow
+   @Final
+   private Quaternionf rotation;
 
-    public CameraMixin() {
-    }
+   @com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "setup",
+      at = {@At(value = "FIELD", target = "Lnet/minecraft/client/Camera;eyeHeight:F"),
+            @At(value = "FIELD", target = "Lnet/minecraft/client/Camera;eyeHeightOld:F")})
+   private float kwl$eyeHeight(float height) {
+      return ReverseGravityUtil.isActive(entity) ? -height : height;
+   }
 
-    @Inject(
-        method = {"setup"},
-        at = {@At("TAIL")}
-    )
-    private void kaleidoscope$adjustEyePosition(BlockGetter level, Entity focusedEntity, boolean detached, boolean mirror, float partialTick, CallbackInfo ci) {
-        if (focusedEntity instanceof Player player) {
-            if (player.hasEffect(ModEffects.REVERSE_GRAVITY)) {
-                double eyeHeight = player.getEyeHeight();
-                double bbHeight = player.getBbHeight();
-                double offset = bbHeight - 2.0 * eyeHeight;
-                this.position = new Vec3(this.position.x, this.position.y + offset, this.position.z);
-            }
-        }
-    }
+   @Inject(
+      method = "setRotation(FF)V",
+      at = @At(
+         value = "INVOKE",
+         target = "Lorg/joml/Quaternionf;rotationYXZ(FFF)Lorg/joml/Quaternionf;",
+         shift = Shift.AFTER,
+         remap = false
+      )
+   )
+   private void kaleidoscope$reverseCameraRotation(CallbackInfo ci) {
+      if (this.entity != null && ReverseGravityUtil.isActive(this.entity)) {
+         Quaternionf reversed = Axis.ZP.rotationDegrees(180.0F);
+         reversed.mul(this.rotation);
+         this.rotation.set(reversed.x(), reversed.y(), reversed.z(), reversed.w());
+      }
+   }
 }

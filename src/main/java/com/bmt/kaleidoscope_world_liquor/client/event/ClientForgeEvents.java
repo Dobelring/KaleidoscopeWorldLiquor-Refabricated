@@ -34,7 +34,7 @@ public class ClientForgeEvents {
     /**
      * 原 Forge 的 @SubscribeEvent 注册；由主线的客户端入口类调用。
      * <p>
-     * 注：KaleidoscopeWorldLiquorClient 目前只调用本方法与 CameraAnglesEvent.register()，
+     * 注：KaleidoscopeWorldLiquorClient 目前只调用本方法，
      * 未直接调用 TreasureSenseRender.register()，故在这里代为调用（其内部有幂等守卫），
      * 否则发光队伍的客户端 tick 钩子会漏挂。
      */

@@ -34,6 +34,10 @@ public abstract class EntityRenderDispatcherMixin {
       Entity entity, double x, double y, double z, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo ci
    ) {
       poseStack.pushPose();
+      if (com.bmt.kaleidoscope_world_liquor.util.ReverseGravityUtil.isActive(entity)
+            && !(net.minecraft.client.Minecraft.getInstance().screen != null && x == 0 && y == 0 && z == 0)) {
+         poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+      }
       applyFriendsDrinkPose(entity, partialTicks, poseStack);
    }
 
