@@ -22,6 +22,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -137,6 +139,11 @@ public class FreezerRender implements BlockEntityRenderer<FreezerBlockEntity> {
         for (int slot = 0; slot < 4; slot++) {
             ItemStack stack = be.inputInventory.getStackInSlot(slot);
             if (!stack.isEmpty()) {
+                // Only substitute the floating display. The freezer keeps the original ingredient.
+                if (BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("kaleidoscope_cookery:cooked_rice")) {
+                    stack = BuiltInRegistries.ITEM.getOptional(new ResourceLocation("kaleidoscope_cookery", "rice"))
+                            .map(ItemStack::new).orElse(stack);
+                }
                 boolean isBlockItem = stack.getItem() instanceof BlockItem;
                 float itemY;
                 if (hasFluid) {
