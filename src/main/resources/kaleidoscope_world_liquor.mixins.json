@@ -16,6 +16,9 @@
     "LivingEntityMixin",
     "EntityMixin",
     "CaptainGiftMixin",
+    "EntityCollisionContextMixin",
+    "GravityPlayerMixin",
+    "ServerGamePacketListenerImplMixin",
     "BoatMixin",
     "TapBlockMixin",
     "BottleBlockItemMixin",
@@ -38,7 +41,6 @@
     "GuiGraphicsMixin",
     "EntityRendererMixin",
     "FriendsDrinkPoseMixin",
-    "ReverseGravityStrafeMixin",
     "CreativeModeInventoryScreenMixin",
     "ShakerOverlayMixin"
   ],
