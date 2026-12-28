@@ -1,5 +1,6 @@
 package com.bmt.kaleidoscope_world_liquor.client.render.block;
 
+import com.bmt.kaleidoscope_world_liquor.compat.vinery.VineryCompat;
 import com.bmt.kaleidoscope_world_liquor.block.BarCellarCabinetBlock;
 import com.bmt.kaleidoscope_world_liquor.blockentity.BarCellarCabinetBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -12,7 +13,6 @@ import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -55,7 +55,7 @@ public class BarCellarCabinetBlockEntityRender implements BlockEntityRenderer<Ba
             BlockModelRenderState model = new BlockModelRenderState();
             ItemStack stack = state.items.get(i);
             if (!stack.isEmpty() && stack.getItem() instanceof BlockItem blockItem) {
-                this.blockModelResolver.update(model, blockItem.getBlock().defaultBlockState(), BLOCK_DISPLAY_CONTEXT);
+                this.blockModelResolver.update(model, VineryCompat.fixVineryBlockState(blockItem.getBlock().defaultBlockState()), BLOCK_DISPLAY_CONTEXT);
             }
             state.models.add(model);
         }
