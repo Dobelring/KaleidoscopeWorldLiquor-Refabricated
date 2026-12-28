@@ -2,8 +2,6 @@ package com.bmt.kaleidoscope_world_liquor.block;
 
 import com.bmt.kaleidoscope_world_liquor.blockentity.BarCabinetBlockEntity;
 import com.github.ysbbbbbb.kaleidoscopetavern.block.properties.PositionType;
-import com.github.ysbbbbbb.kaleidoscopetavern.item.BottleBlockItem;
-import com.github.ysbbbbbb.kaleidoscopetavern.item.CocktailBlockItem;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -16,7 +14,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -132,18 +129,14 @@ public class BarCabinetBlock extends BaseEntityBlock {
       boolean single = barCabinet.isSingle();
       ItemStack leftItem = barCabinet.getLeftItem();
       ItemStack rightItem = barCabinet.getRightItem();
-      boolean isNativeBottle = stack.getItem() instanceof BottleBlockItem;
-      boolean isNativeCocktail = stack.getItem() instanceof CocktailBlockItem;
-      boolean isNativeDrink = isNativeBottle || isNativeCocktail;
-      boolean isTagNormal = stack.is(BAR_CABINET_PLACEABLE) && stack.getItem() instanceof BlockItem;
-      boolean isTagIrregular = stack.is(BAR_CABINET_IRREGULAR) && stack.getItem() instanceof BlockItem;
-      boolean isAnyPlaceable = isNativeDrink || isTagNormal || isTagIrregular;
+      boolean isAnyPlaceable = BarCabinetBlockEntity.canPlace(stack);
+      boolean isIrregularItem = BarCabinetBlockEntity.isIrregular(stack);
       if (isAnyPlaceable) {
          if (single) {
             return false;
          }
 
-         if (isTagIrregular) {
+         if (isIrregularItem) {
             if (!leftItem.isEmpty() || !rightItem.isEmpty()) {
                return false;
             }
