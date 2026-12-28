@@ -1,7 +1,6 @@
 {
   "values": [],
   "fabric:remove": [
-    "kaleidoscope_tavern:sakura_wine",
-    "kaleidoscope_orchards:peach_cider"
+    "kaleidoscope_tavern:sakura_wine"
   ]
 }
