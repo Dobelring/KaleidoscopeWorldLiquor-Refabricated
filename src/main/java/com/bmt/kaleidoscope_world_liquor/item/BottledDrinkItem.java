@@ -4,6 +4,11 @@ import com.bmt.kaleidoscope_world_liquor.init.ModItems;
 import com.github.ysbbbbbb.kaleidoscopetavern.item.IHasContainer;
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -53,16 +58,28 @@ public class BottledDrinkItem extends Item implements IHasContainer {
       }
    }
 
+   @Override
    @NotNull
    public ItemStack finishUsingItem(@NotNull ItemStack stack, @NotNull Level level, @NotNull LivingEntity entity) {
-      ItemStack result = super.finishUsingItem(stack, level, entity);
-      if (entity instanceof Player player && !player.getAbilities().instabuild) {
-         ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
-         if (!player.getInventory().add(bottle)) {
-            player.drop(bottle, false);
+      FoodProperties food = stack.get(net.minecraft.core.component.DataComponents.FOOD);
+      if (!level.isClientSide && food != null) {
+         for (var effect : food.effects()) {
+            if (level.random.nextFloat() < effect.probability()) {
+               entity.addEffect(new MobEffectInstance(effect.effect()));
+            }
          }
       }
-
-      return result;
+      if (entity instanceof ServerPlayer serverPlayer) {
+         CriteriaTriggers.CONSUME_ITEM.trigger(serverPlayer, stack);
+         serverPlayer.awardStat(Stats.ITEM_USED.get(this));
+      }
+      if (!(entity instanceof Player player && player.getAbilities().instabuild)) {
+         stack.shrink(1);
+         if (entity instanceof Player drinker) {
+            ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+            if (!drinker.getInventory().add(bottle)) drinker.drop(bottle, false);
+         }
+      }
+      return stack;
    }
 }
