@@ -29,6 +29,7 @@
       "com.bmt.kaleidoscope_world_liquor.compat.emi.ModPlugin"
     ]
   },
+  "accessWidener": "kaleidoscope_world_liquor.accessWidener",
   "mixins": [
     "kaleidoscope_world_liquor.mixins.json"
   ],

@@ -41,7 +41,6 @@
     "GuiGraphicsMixin",
     "CreativeModeInventoryScreenMixin",
     "ShakerOverlayMixin",
-    "ShakerRecipeCategoryMixin",
     "client.EntityRenderDispatcherMixin"
   ],
   "injectors": {
