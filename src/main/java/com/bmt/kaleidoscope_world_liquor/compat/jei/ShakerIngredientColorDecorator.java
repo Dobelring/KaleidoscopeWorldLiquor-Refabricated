@@ -29,7 +29,8 @@ public class ShakerIngredientColorDecorator implements IRecipeCategoryDecorator<
             if (!ingredient.isEmpty()) {
                int rgb = getIngredientColor(ingredient);
                if (rgb != -1) {
-                  guiGraphics.fill(66, y, 74, y + 16, 0xFF000000 | rgb);
+                  // JEI 在槽位之后绘制装饰器，保留 x=68 的右边框。
+                  guiGraphics.fill(69, y, 74, y + 16, 0xFF000000 | rgb);
                }
 
                y += 18;
