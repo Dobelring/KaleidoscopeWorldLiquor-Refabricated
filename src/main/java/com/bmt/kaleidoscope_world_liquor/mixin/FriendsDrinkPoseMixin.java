@@ -22,6 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Environment(EnvType.CLIENT)
 public abstract class FriendsDrinkPoseMixin {
    @Unique
+   private static final RenderStateDataKey<Boolean> KWL_REVERSED = RenderStateDataKey.create();
+
+   @Unique
    private static final RenderStateDataKey<Double> KWL_DANCE_PROGRESS = RenderStateDataKey.create();
 
    // 背包预览会用 scale 换算模型高度并重置 scale 和 bodyRot，舞蹈进度单独保存。
@@ -30,6 +33,7 @@ public abstract class FriendsDrinkPoseMixin {
       at = @At("TAIL")
    )
    private void kaleidoscopeWorldLiquor$extractDance(LivingEntity entity, LivingEntityRenderState state, float partialTicks, CallbackInfo ci) {
+      state.setData(KWL_REVERSED, com.bmt.kaleidoscope_world_liquor.util.ReverseGravityUtil.isActive(entity));
       if (ModEffects.OHH_YE_YE != null && FriendsDrinkClientState.isAffected(entity)) {
          double time = entity.level().getGameTime() + (double) partialTicks;
          state.setData(KWL_DANCE_PROGRESS, time * Math.PI / 10.0);
@@ -45,6 +49,9 @@ public abstract class FriendsDrinkPoseMixin {
    )
    private void kaleidoscopeWorldLiquor$applyDance(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
                                                   CameraRenderState camera, CallbackInfo ci) {
+      if (Boolean.TRUE.equals(state.getData(KWL_REVERSED)) && camera != null) {
+         poseStack.rotateDegrees(Axis.ZP, 180.0F);
+      }
       Double progress = state.getData(KWL_DANCE_PROGRESS);
       if (progress == null) {
          return;
