@@ -1,5 +1,6 @@
 package com.bmt.kaleidoscope_world_liquor.client.renderer;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bmt.kaleidoscope_world_liquor.block.FreezerBlock;
 import com.bmt.kaleidoscope_world_liquor.block.entity.FreezerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -126,6 +127,11 @@ public class FreezerRenderer implements BlockEntityRenderer<FreezerBlockEntity> 
 
       for (int slot = 0; slot < 4; slot++) {
          ItemStack stack = be.inputInventory.getStackInSlot(slot);
+         // Keep the input intact and substitute only its floating display.
+         if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("kaleidoscope_cookery:cooked_rice")) {
+             stack = BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("kaleidoscope_cookery", "rice"))
+                     .map(ItemStack::new).orElse(stack);
+         }
          if (!stack.isEmpty()) {
             boolean isBlockItem = stack.getItem() instanceof net.minecraft.world.item.BlockItem;
             float itemY;
