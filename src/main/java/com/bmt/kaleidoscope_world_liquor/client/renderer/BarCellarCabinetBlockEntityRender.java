@@ -1,5 +1,6 @@
 package com.bmt.kaleidoscope_world_liquor.client.renderer;
 
+import com.bmt.kaleidoscope_world_liquor.compat.vinery.VineryCompat;
 import com.bmt.kaleidoscope_world_liquor.block.BarCellarCabinetBlock;
 import com.bmt.kaleidoscope_world_liquor.block.entity.BarCellarCabinetBlockEntity;
 import com.github.ysbbbbbb.kaleidoscopetavern.client.render.block.StorageBlockEntityRender;
@@ -9,12 +10,9 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 
 public class BarCellarCabinetBlockEntityRender extends StorageBlockEntityRender<BarCellarCabinetBlockEntity> {
     public BarCellarCabinetBlockEntityRender(Context context) {
@@ -56,7 +54,7 @@ public class BarCellarCabinetBlockEntityRender extends StorageBlockEntityRender<
     ) {
         if (!stack.isEmpty() && stack.getItem() instanceof BlockItem blockItem) {
             poseStack.pushPose();
-            BlockState var19 = this.fixVineryBlockState(blockItem.getBlock().defaultBlockState());
+            BlockState var19 = VineryCompat.fixVineryBlockState(blockItem.getBlock().defaultBlockState());
             poseStack.translate(x, y, z);
             poseStack.mulPose(Axis.YP.rotationDegrees((float)yRot));
             poseStack.mulPose(Axis.XP.rotationDegrees((float)xRot));
@@ -65,29 +63,5 @@ public class BarCellarCabinetBlockEntityRender extends StorageBlockEntityRender<
             this.blockRender.renderSingleBlock(var19, poseStack, buffer, packedLight, packedOverlay);
             poseStack.popPose();
         }
-    }
-
-    private BlockState fixVineryBlockState(BlockState state) {
-        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        if (!"vinery".equals(key.getNamespace())) {
-            return state;
-        } else {
-            for (Property<?> property : state.getProperties()) {
-                if ("fake_model".equals(property.getName())) {
-                    return this.setFakeModelFalse(state, property);
-                }
-            }
-
-            return state;
-        }
-    }
-
-    private <T extends Comparable<T>> BlockState setFakeModelFalse(BlockState state, Property<T> property) {
-        if (property.getValueClass() == Boolean.class) {
-            @SuppressWarnings("unchecked")
-            Property<Boolean> boolProperty = (Property<Boolean>) property;
-            return state.setValue(boolProperty, Boolean.FALSE);
-        }
-        return state;
     }
 }
