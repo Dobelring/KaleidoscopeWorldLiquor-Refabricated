@@ -1,5 +1,6 @@
 package com.bmt.kaleidoscope_world_liquor.client.render.block;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.bmt.kaleidoscope_world_liquor.block.FreezerBlock;
 import com.bmt.kaleidoscope_world_liquor.blockentity.FreezerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -94,6 +95,11 @@ public class FreezerBlockEntityRender implements BlockEntityRenderer<FreezerBloc
         Level level = blockEntity.getLevel();
         for (int i = 0; i < 4; i++) {
             ItemStack stack = blockEntity.inputInventory.getStackInSlot(i);
+            // Keep the input intact and substitute only its floating display.
+            if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("kaleidoscope_cookery:cooked_rice")) {
+                stack = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("kaleidoscope_cookery", "rice"))
+                        .map(ItemStack::new).orElse(stack);
+            }
             state.items[i] = stack;
             if (!stack.isEmpty() && level != null) {
                 // BER 无实体可传，走 TopItem 形式，Level 取自 BE
