@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
  * 落地/贴水重置跳数；跳跃键按下、下落中、未穿鞘翅且各项条件满足时消耗一次额外跳。
  * <p>
  * 官方 1.1.11：结构改为「先判 canJump 块，尾部统一 jumpedLastTick = input.jumping」；
- * 反重力下「下落」方向取反（velocityY > 0 才算下落）。
+ * 反重力下速度采用玩家局部坐标，下降时 Y 仍为负。
  */
 public final class MultiJumpHandler {
     private int jumpCount = 0;
@@ -33,10 +33,8 @@ public final class MultiJumpHandler {
         }
 
         if (this.canJump(player)) {
-            // 官方 1.1.11：反重力下角色是「向上飘」，下落判定取反
-            boolean reverseGravity = player.hasEffect(ModEffects.REVERSE_GRAVITY);
             double velocityY = player.getDeltaMovement().y;
-            boolean isFalling = reverseGravity ? velocityY > 0.0 : velocityY < 0.0;
+            boolean isFalling = velocityY < 0.0;
             if (!player.onGround()
                     && !this.jumpedLastTick
                     && this.jumpCount > 0
@@ -48,10 +46,6 @@ public final class MultiJumpHandler {
                 double upwardsMotion = 0.5;
                 if (player.hasEffect(MobEffects.JUMP_BOOST)) {
                     upwardsMotion += 0.1 * (player.getEffect(MobEffects.JUMP_BOOST).getAmplifier() + 1);
-                }
-
-                if (reverseGravity) {
-                    upwardsMotion = -upwardsMotion;
                 }
 
                 Vec3 motion = player.getDeltaMovement();
