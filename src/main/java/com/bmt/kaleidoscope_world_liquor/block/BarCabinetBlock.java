@@ -1,23 +1,16 @@
 package com.bmt.kaleidoscope_world_liquor.block;
 
 import com.bmt.kaleidoscope_world_liquor.blockentity.BarCabinetBlockEntity;
-import com.bmt.kaleidoscope_world_liquor.init.ModTags;
-import com.github.ysbbbbbb.kaleidoscopetavern.block.brew.BottleBlock;
 import com.github.ysbbbbbb.kaleidoscopetavern.block.properties.PositionType;
-import com.github.ysbbbbbb.kaleidoscopetavern.item.BottleBlockItem;
-import com.github.ysbbbbbb.kaleidoscopetavern.item.CocktailBlockItem;
-import com.github.ysbbbbbb.kaleidoscopetavern.block.mixology.CocktailBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -26,11 +19,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * 酒柜：左右双槽展示 + 异形酒瓶占双槽（bar_cabinet_irregular tag）。
@@ -155,18 +146,14 @@ public class BarCabinetBlock extends BaseEntityBlock {
         boolean single = barCabinet.isSingle();
         ItemStack leftItem = barCabinet.getLeftItem();
         ItemStack rightItem = barCabinet.getRightItem();
-        boolean isNativeBottle = stack.getItem() instanceof BottleBlockItem;
-        boolean isNativeCocktail = stack.getItem() instanceof CocktailBlockItem;
-        boolean isNativeDrink = isNativeBottle || isNativeCocktail;
-        boolean isTagNormal = stack.is(ModTags.BAR_CABINET_PLACEABLE) && stack.getItem() instanceof BlockItem;
-        boolean isTagIrregular = stack.is(ModTags.BAR_CABINET_IRREGULAR) && stack.getItem() instanceof BlockItem;
-        boolean isAnyPlaceable = isNativeDrink || isTagNormal || isTagIrregular;
+        boolean isAnyPlaceable = BarCabinetBlockEntity.canPlace(stack);
+        boolean isIrregularItem = BarCabinetBlockEntity.isIrregular(stack);
 
         if (isAnyPlaceable) {
             if (single) {
                 return false;
             }
-            if (isTagIrregular) {
+            if (isIrregularItem) {
                 if (!leftItem.isEmpty() || !rightItem.isEmpty()) {
                     return false;
                 }
@@ -187,7 +174,7 @@ public class BarCabinetBlock extends BaseEntityBlock {
             } else if (!leftItem.isEmpty() && rightItem.isEmpty() && !isLeftSide) {
                 isLeftSide = true;
             }
-        } else if (isAnyPlaceable && !isTagIrregular) {
+        } else if (isAnyPlaceable && !isIrregularItem) {
             if (!leftItem.isEmpty() && rightItem.isEmpty() && isLeftSide) {
                 isLeftSide = false;
             } else if (leftItem.isEmpty() && !rightItem.isEmpty() && !isLeftSide) {
@@ -204,7 +191,7 @@ public class BarCabinetBlock extends BaseEntityBlock {
                     barCabinet.refresh();
                     return true;
                 }
-            } else if (isTagIrregular && leftItem.isEmpty() && rightItem.isEmpty()) {
+            } else if (isIrregularItem && leftItem.isEmpty() && rightItem.isEmpty()) {
                 // 1.21.1 原版：异形酒只占左槽数据位，BER 由 single 状态渲染居中；right 必须保持空
                 barCabinet.setLeftItem(stack.copyWithCount(1));
                 barCabinet.setSingle(true);
