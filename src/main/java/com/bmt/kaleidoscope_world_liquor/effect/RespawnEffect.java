@@ -11,11 +11,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
@@ -24,7 +22,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * 宿命之海（respawn）效果。
@@ -34,28 +31,13 @@ import org.jetbrains.annotations.Nullable;
  * （含床/重生锚朝向、keepInventory 规则）；无有效重生点时经
  * {@link PlayerRespawnLogic#getSpawnPosInChunk} 回退主世界共享出生点。
  */
-public class RespawnEffect extends MobEffect {
+public class RespawnEffect extends AbstractInstantEffect {
     public RespawnEffect() {
         super(MobEffectCategory.NEUTRAL, 8900331);
     }
 
-    public boolean isInstantenous() {
-        return true;
-    }
-
-    public void applyInstantenousEffect(@Nullable Entity source, @Nullable Entity indirectSource, LivingEntity livingEntity, int amplifier, double health) {
-        this.performEffect(livingEntity, amplifier);
-    }
-
-    public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        this.performEffect(livingEntity, amplifier);
-    }
-
-    public boolean isDurationEffectTick(int duration, int amplifier) {
-        return duration == 1;
-    }
-
-    private void performEffect(LivingEntity entity, int amplifier) {
+    @Override
+    protected void performEffect(LivingEntity entity, int amplifier) {
         Level level = entity.level();
         if (!level.isClientSide()) {
             if (entity instanceof ServerPlayer serverPlayer) {
