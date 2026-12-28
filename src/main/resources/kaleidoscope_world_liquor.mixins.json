@@ -6,7 +6,6 @@
   "mixins": [
     "BarrelBlockEntityMixin",
     "BoatMixin",
-    "CaptainGiftMixin",
     "EntityCollisionContextMixin",
     "GravityPlayerMixin",
     "ProjectileMixin",

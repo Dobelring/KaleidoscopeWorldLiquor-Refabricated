@@ -6,6 +6,7 @@ import com.bmt.kaleidoscope_world_liquor.util.ReverseGravityUtil;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
+import com.bmt.kaleidoscope_world_liquor.hooks.WaterWalkingMixinHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -259,7 +260,7 @@ public abstract class EntityMixin implements IGlowingEntity {
       } else {
          result = original.call(entity, movement);
       }
-      return result;
+      return WaterWalkingMixinHooks.enableWaterWalking(entity, result);
    }
 
    @WrapOperation(

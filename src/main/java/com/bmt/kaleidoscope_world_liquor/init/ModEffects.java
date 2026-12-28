@@ -22,7 +22,7 @@ public class ModEffects {
             return true;
         }
     };
-    public static final MobEffect CAPTAIN_GIFT_EFFECT = new MobEffect(MobEffectCategory.BENEFICIAL, 2003199) {
+    public static final MobEffect WATER_WALKING_EFFECT = new MobEffect(MobEffectCategory.BENEFICIAL, 2003199) {
         public boolean isDurationEffectTick(int duration, int amplifier) {
             return true;
         }
@@ -118,7 +118,7 @@ public class ModEffects {
 
     public static void registerEffects() {
         Registry.register(BuiltInRegistries.MOB_EFFECT, new ResourceLocation("kaleidoscope_world_liquor", "tequila"), TEQUILA_EFFECT);
-        Registry.register(BuiltInRegistries.MOB_EFFECT, new ResourceLocation("kaleidoscope_world_liquor", "captain_gift"), CAPTAIN_GIFT_EFFECT);
+        Registry.register(BuiltInRegistries.MOB_EFFECT, new ResourceLocation("kaleidoscope_world_liquor", "water_walking"), WATER_WALKING_EFFECT);
         Registry.register(BuiltInRegistries.MOB_EFFECT, new ResourceLocation("kaleidoscope_world_liquor", "treasure_guide"), TREASURE_GUIDE_EFFECT);
         Registry.register(BuiltInRegistries.MOB_EFFECT, new ResourceLocation("kaleidoscope_world_liquor", "multi_jump"), MULTI_JUMP_EFFECT);
         Registry.register(BuiltInRegistries.MOB_EFFECT, new ResourceLocation("kaleidoscope_world_liquor", "reverse_gravity"), REVERSE_GRAVITY);
