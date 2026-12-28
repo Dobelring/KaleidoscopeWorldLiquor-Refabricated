@@ -28,9 +28,8 @@ public class ClientPlayerEntityMixinHooks {
             }
 
             if (this.canJump(player)) {
-               boolean reverseGravity = player.hasEffect(ModEffects.REVERSE_GRAVITY);
                double velocityY = player.getDeltaMovement().y;
-               boolean isFalling = reverseGravity ? velocityY > 0.0 : velocityY < 0.0;
+               boolean isFalling = velocityY < 0.0;
                if (!player.onGround()
                   && !this.multiJump$jumpedLastTick
                   && this.multiJump$jumpCount > 0
@@ -42,10 +41,6 @@ public class ClientPlayerEntityMixinHooks {
                   double upwardsMotion = 0.5;
                   if (player.hasEffect(MobEffects.JUMP)) {
                      upwardsMotion += 0.1 * (player.getEffect(MobEffects.JUMP).getAmplifier() + 1);
-                  }
-
-                  if (reverseGravity) {
-                     upwardsMotion = -upwardsMotion;
                   }
 
                   Vec3 motion = player.getDeltaMovement();

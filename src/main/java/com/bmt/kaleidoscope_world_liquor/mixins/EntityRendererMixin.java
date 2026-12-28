@@ -1,32 +1,24 @@
 package com.bmt.kaleidoscope_world_liquor.mixins;
 
-import com.bmt.kaleidoscope_world_liquor.init.ModEffects;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.world.entity.LivingEntity;
+import com.bmt.kaleidoscope_world_liquor.util.ReverseGravityUtil;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.At.Shift;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin({LivingEntityRenderer.class})
+@Mixin(PlayerRenderer.class)
 public abstract class EntityRendererMixin {
-   @Inject(
-      method = {"render"},
-      at = {@At(
+   @WrapOperation(
+      method = "setupRotations",
+      at = @At(
          value = "INVOKE",
-         target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V",
-         shift = Shift.AFTER
-      )}
+         target = "Lnet/minecraft/client/player/AbstractClientPlayer;getViewVector(F)Lnet/minecraft/world/phys/Vec3;"
+      )
    )
-   private void invertEntityModel(
-      LivingEntity entity, float pEntityYaw, float pPartialTicks, PoseStack poseStack, MultiBufferSource pBuffer, int pPackedLight, CallbackInfo ci
-   ) {
-      if (entity.hasEffect(ModEffects.REVERSE_GRAVITY)) {
-         poseStack.scale(1.0F, -1.0F, 1.0F);
-         poseStack.translate(0.0, -entity.getBbHeight(), 0.0);
-      }
+   private Vec3 kaleidoscope$localSetupViewVector(AbstractClientPlayer player, float partialTick, Operation<Vec3> original) {
+      return ReverseGravityUtil.toLocal(original.call(player, partialTick), player);
    }
 }

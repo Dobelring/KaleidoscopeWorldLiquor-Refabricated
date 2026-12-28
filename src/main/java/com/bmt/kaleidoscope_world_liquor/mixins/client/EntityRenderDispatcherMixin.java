@@ -8,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -34,6 +33,10 @@ public abstract class EntityRenderDispatcherMixin {
       Entity entity, double x, double y, double z, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo ci
    ) {
       poseStack.pushPose();
+      if (com.bmt.kaleidoscope_world_liquor.util.ReverseGravityUtil.isActive(entity)
+            && !(net.minecraft.client.Minecraft.getInstance().screen != null && x == 0 && y == 0 && z == 0)) {
+         poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+      }
       applyFriendsDrinkPose(entity, partialTicks, poseStack);
    }
 
