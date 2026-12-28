@@ -19,6 +19,7 @@
     "accessor.CreativeModeTabAccessor",
     "CaptainGiftMixin",
     "EntityCollisionContextMixin",
+    "SableEntityMixin",
     "GravityPlayerMixin",
     "ProjectileMixin",
     "FishingHookMixin",
