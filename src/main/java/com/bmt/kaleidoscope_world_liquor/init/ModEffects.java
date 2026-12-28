@@ -23,7 +23,7 @@ public final class ModEffects {
     }
 
     public static Holder<MobEffect> TEQUILA;
-    public static Holder<MobEffect> CAPTAIN_GIFT;
+    public static Holder<MobEffect> WATER_WALKING;
     public static Holder<MobEffect> TREASURE_GUIDE;
     public static Holder<MobEffect> MULTI_JUMP;
     public static Holder<MobEffect> REVERSE_GRAVITY;
@@ -60,7 +60,7 @@ public final class ModEffects {
 
     public static void register() {
         TEQUILA = register("tequila", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xFFD700, BaseEffect.TICK_NEVER));
-        CAPTAIN_GIFT = register("captain_gift", new BaseEffect(MobEffectCategory.BENEFICIAL, 0x1E90FF, BaseEffect.TICK_NEVER));
+        WATER_WALKING = register("water_walking", new BaseEffect(MobEffectCategory.BENEFICIAL, 0x1E90FF, BaseEffect.TICK_NEVER));
         TREASURE_GUIDE = register("treasure_guide", new BaseEffect(MobEffectCategory.BENEFICIAL, 0xFFD700, BaseEffect.TICK_NEVER));
         MULTI_JUMP = register("multi_jump", new BaseEffect(MobEffectCategory.BENEFICIAL, 0x00FF00, BaseEffect.TICK_NEVER));
         REVERSE_GRAVITY = register("reverse_gravity", new BaseEffect(MobEffectCategory.NEUTRAL, 0x00FFFF, BaseEffect.TICK_NEVER));

@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * 通用标记型/匀速型效果基类，覆盖 1.20.1 里 12 个匿名效果类的行为：
- * tequila / captain_gift / treasure_guide / multi_jump / reverse_gravity /
+ * tequila / water_walking / treasure_guide / multi_jump / reverse_gravity /
  * boating_master / hostile_detection / beheading / frost_walker /
  * treasure_sense / ground_crit（bonemeal_spreader 已随官方 1.1.11 移除）。
  * tick 节奏与 1.20.1 的 shouldApplyEffectTickThisTick 一一对应；
