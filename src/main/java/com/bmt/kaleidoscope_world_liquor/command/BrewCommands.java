@@ -4,7 +4,6 @@ import com.bmt.kaleidoscope_world_liquor.mixins.accessor.BarrelBlockEntityAccess
 import com.github.ysbbbbbb.kaleidoscopetavern.block.brew.BarrelBlock;
 import com.github.ysbbbbbb.kaleidoscopetavern.blockentity.brew.BarrelBlockEntity;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandBuildContext;
@@ -27,9 +26,11 @@ public class BrewCommands {
 
    private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext, CommandSelection environment) {
       dispatcher.register(
-         (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("brew").requires(source -> source.hasPermission(2)))
-               .then(Commands.literal("add").executes(BrewCommands::addOneLevel)))
-            .then(Commands.literal("max").executes(BrewCommands::setMaxLevel))
+         Commands.literal("kaleidoscopetavern").then(
+             Commands.literal("brew")
+                 .requires(source -> source.hasPermission(2))
+                 .then(Commands.literal("add").executes(BrewCommands::addOneLevel))
+                 .then(Commands.literal("max").executes(BrewCommands::setMaxLevel)))
       );
    }
 
