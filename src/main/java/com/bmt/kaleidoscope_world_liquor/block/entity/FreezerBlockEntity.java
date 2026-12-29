@@ -710,6 +710,10 @@ public class FreezerBlockEntity extends BlockEntity {
       this.maxProgress = maxProgress;
    }
 
+   public void setMaxOutputCount(int maxOutputCount) {
+      this.maxOutputCount = maxOutputCount;
+   }
+
    public void setOutputCount(int outputCount) {
       this.outputCount = outputCount;
       this.setChanged();

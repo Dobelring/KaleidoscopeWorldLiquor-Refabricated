@@ -11,6 +11,10 @@ base {
 }
 
 repositories {
+    maven {
+        url = "https://maven.createmod.net/"
+        content { includeGroup "net.createmod.ponder" }
+    }
 	maven {
 		name = "Fuzs Mod Resources"
 		url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
@@ -58,6 +62,7 @@ loom {
 }
 
 dependencies {
+    modCompileOnly("net.createmod.ponder:ponder-fabric:1.0.92+mc1.21.1") { transitive = false }
     modCompileOnly("dev.architectury:architectury-fabric:13.0.8") { transitive = false }
     compileOnly("me.shedaniel.cloth:basic-math:0.6.1") { transitive = false }
 
