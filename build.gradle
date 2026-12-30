@@ -58,7 +58,7 @@ def localModJar(String mod) {
 
 dependencies {
     compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}") { transitive = false }
-    compileOnly("dev.architectury:architectury-fabric:21.0.2") { transitive = false }
+    compileOnly("dev.architectury:architectury-fabric:21.2.16") { transitive = false }
     compileOnly("me.shedaniel.cloth:basic-math:0.6.1") { transitive = false }
     compileOnly("maven.modrinth:rrv:${project.rrv_version}") { transitive = false }
 
